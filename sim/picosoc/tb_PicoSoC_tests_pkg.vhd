@@ -52,6 +52,8 @@
 -- 2026-11-28  1.18     mrosiere inject_cpu (firmware user_loop : an error
 --                               injected inside the CPU copy 0 through
 --                               INJECT [7:4], the Loop lines go on)
+-- 2026-11-27  1.19     mrosiere Student branch : fault_none (SAFETY none, the
+--                               firmware derails, the supervisor sees nothing)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -80,7 +82,7 @@ package tb_PicoSoC_tests_pkg is
   constant C_INTEGRATION : string := "test_gpio,test_uart,test_spi,test_timer,test_crc,test_spinlock,test_gic,test_ram,test_mailbox,test_i2c,test_pwm";
 
   -- Names of the scenarios (valid items of TESTS_LIST)
-  constant C_TESTS : string := "switch,it_user,uart,sequence,inject_cpu,fault_lock_step,fault_tmr,fault_diff,hwla,hwla_tap,hello,pad_mux,jtag_chain,jtag_inject,jtag_inject_cpu,jtag_status,jtag_cpu_user,jtag_cpu_supervisor,bitbang_chain,bitbang_inject,bitbang_cpu,jtag_last,jtag_glitch,trap_cpu0,trap_cpu1,trap_reset,trap_tap," & C_INTEGRATION;
+  constant C_TESTS : string := "switch,it_user,uart,sequence,inject_cpu,fault_none,fault_lock_step,fault_tmr,fault_diff,hwla,hwla_tap,hello,pad_mux,jtag_chain,jtag_inject,jtag_inject_cpu,jtag_status,jtag_cpu_user,jtag_cpu_supervisor,bitbang_chain,bitbang_inject,bitbang_cpu,jtag_last,jtag_glitch,trap_cpu0,trap_cpu1,trap_reset,trap_tap," & C_INTEGRATION;
 
   -- Firmware in the user ROM (generator of the target, FIRMWARE generic)
   constant C_FIRMWARES : string := "identity,user,user_uart,user_uart_spi,user_uart_spi_mem,user_loop,hello," & C_INTEGRATION;
@@ -150,6 +152,7 @@ package body tb_PicoSoC_tests_pkg is
     elsif string_eq(name, "uart"           ) then return C_UART;
     elsif string_eq(name, "sequence"       ) then return string_eq(firmware, "user_loop");
     elsif string_eq(name, "inject_cpu"     ) then return string_eq(firmware, "user_loop") and fault and debug;
+    elsif string_eq(name, "fault_none"     ) then return C_USER and supervisor and fault and string_eq(safety, "none");
     elsif string_eq(name, "fault_lock_step") then return C_USER and supervisor and fault and string_eq(safety, "lock-step");
     elsif string_eq(name, "fault_tmr"      ) then return C_USER and supervisor and fault and string_eq(safety, "tmr");
     elsif string_eq(name, "fault_diff"     ) then return C_USER and not supervisor and fault and not string_eq(safety, "none");
@@ -228,6 +231,9 @@ package body tb_PicoSoC_tests_pkg is
     elsif string_eq(name, "inject_cpu")
     then
       work.tb_PicoSoC_inject_cpu_pkg.run(cfg, clk, switch, mux_sel, led0, led_diff, uart_tx, jtag_if);
+    elsif string_eq(name, "fault_none")
+    then
+      work.tb_PicoSoC_fault_none_pkg.run(cfg, clk, switch, inject, led0, led_diff);
     elsif string_eq(name, "fault_lock_step")
     then
       work.tb_PicoSoC_fault_lock_step_pkg.run(cfg, clk, switch, inject, led0, led_diff);
