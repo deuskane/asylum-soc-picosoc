@@ -261,7 +261,8 @@ CAPI=2:
 #                               inject_cpu (an error inside the CPU copy 0 through
 #                               INJECT [7:4] while user_loop.c runs) : targets
 #                               sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_pc
-#                               (labo04) and _regfile (labo05)
+#                               (PC), _regfile_single and _regfile_double (1 or 2
+#                               bits of a word of the register file)
 #-----------------------------------------------------------------------------
 
 name        : asylum:soc:PicoSoC:4.8.6
@@ -635,8 +636,8 @@ targets:
       - TESTS_LIST=fault_none
 
   #---------------------------------------
-  # Injection inside the CPU copy 0 while user_loop.c runs (labo04 : PC with
-  # parity then TMR, labo05 : register file in ECC ; inject_i of cpu_wrapper) :
+  # Injection inside the CPU copy 0 while user_loop.c runs (PC with parity
+  # then TMR, register file in ECC ; inject_i of cpu_wrapper) :
   # soc1 with DEBUG_ENABLE (injection / status TAP on the JTAG pins of the
   # UART pads), scenario inject_cpu. The reference CPU ignores inject_i : the
   # lines go on ; a hardened CPU passes when it corrects the error, fails when
@@ -645,7 +646,7 @@ targets:
   sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_pc: &sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu
   #---------------------------------------
     << : *sim_soc1_wardrv_fsm_fault_c_user_loop
-    description       : Simulation of the test esw/demo/user_loop.c           - With    Supervisor, Safety None     , With    Fault Injection, DEBUG_ENABLE, scenario inject_cpu with TB_INJECT_CPU=1 (INJECT [7:4] = 0001, inject_i(0) of the CPU copy 0, e.g. one copy of a TMR PC, labo04), the Loop lines go on without reset (a hardened CPU passes when it corrects the error, fails when it reports it, e.g. parity of the PC)
+    description       : Simulation of the test esw/demo/user_loop.c           - With    Supervisor, Safety None     , With    Fault Injection, DEBUG_ENABLE, scenario inject_cpu with TB_INJECT_CPU=1 (INJECT [7:4] = 0001, inject_i(0) of the CPU copy 0, e.g. one of the 2 injected copies of a TMR PC), the Loop lines go on without reset (a hardened CPU passes when it corrects the error, fails when it reports it, e.g. parity of the PC)
     parameters_append :
       - DEBUG_ENABLE=true
       - TB_WATCHDOG=200000
@@ -655,16 +656,29 @@ targets:
       - TESTS_LIST=inject_cpu
 
   #---------------------------------------
-  sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile:
+  sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile_single:
   #---------------------------------------
     << : *sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu
-    description       : Simulation of the test esw/demo/user_loop.c           - With    Supervisor, Safety None     , With    Fault Injection, DEBUG_ENABLE, scenario inject_cpu with TB_INJECT_CPU=8 (INJECT [7:4] = 1000, inject_i(3) of the CPU copy 0, e.g. one bit of the next word written in an ECC register file, labo05), the Loop lines go on without reset (a hardened CPU passes when it corrects the error, a single-bit error of the ECC)
+    description       : Simulation of the test esw/demo/user_loop.c           - With    Supervisor, Safety None     , With    Fault Injection, DEBUG_ENABLE, scenario inject_cpu with TB_INJECT_CPU=8 (INJECT [7:4] = 1000, inject_i(3) of the CPU copy 0, e.g. one bit of the next word written in an ECC register file), the Loop lines go on without reset (a hardened CPU passes, a single error of the ECC is corrected)
     parameters_append :
       - DEBUG_ENABLE=true
       - TB_WATCHDOG=200000
       - SPI_MODEL=none
       - FIRMWARE=user_loop
       - TB_INJECT_CPU=8
+      - TESTS_LIST=inject_cpu
+
+  #---------------------------------------
+  sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile_double:
+  #---------------------------------------
+    << : *sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu
+    description       : Simulation of the test esw/demo/user_loop.c           - With    Supervisor, Safety None     , With    Fault Injection, DEBUG_ENABLE, scenario inject_cpu with TB_INJECT_CPU=12 (INJECT [7:4] = 1100, inject_i(3) and inject_i(2) of the CPU copy 0 in the same cycle, e.g. two bits of the next word written in an ECC register file), the Loop lines go on without reset (a hardened CPU fails, a double error of the ECC is detected and not corrected, the supervisor resets the user SoC)
+    parameters_append :
+      - DEBUG_ENABLE=true
+      - TB_WATCHDOG=200000
+      - SPI_MODEL=none
+      - FIRMWARE=user_loop
+      - TB_INJECT_CPU=12
       - TESTS_LIST=inject_cpu
 
   #---------------------------------------

@@ -72,10 +72,15 @@ jobs:
     with:
       name: sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_pc
 
-  sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile:
+  sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile_double:
     uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
     with:
-      name: sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile
+      name: sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile_double
+
+  sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile_single:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile_single
 
   sim_soc1_wardrv_fsm_fault_c_user_loop_sequence:
     uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
@@ -98,7 +103,7 @@ jobs:
       name: sim_soc1_wardrv_fsm_fault_c_user_openocd_jtag
 
   badges:
-    needs: [sim_soc1_wardrv_fsm_fault_c_test_crc, sim_soc1_wardrv_fsm_fault_c_test_gic, sim_soc1_wardrv_fsm_fault_c_test_gpio, sim_soc1_wardrv_fsm_fault_c_test_i2c, sim_soc1_wardrv_fsm_fault_c_test_pwm, sim_soc1_wardrv_fsm_fault_c_test_ram, sim_soc1_wardrv_fsm_fault_c_test_spi, sim_soc1_wardrv_fsm_fault_c_test_spinlock, sim_soc1_wardrv_fsm_fault_c_test_timer, sim_soc1_wardrv_fsm_fault_c_test_uart, sim_soc1_wardrv_fsm_fault_c_user_loop, sim_soc1_wardrv_fsm_fault_c_user_loop_fault_none, sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_pc, sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile, sim_soc1_wardrv_fsm_fault_c_user_loop_sequence, sim_soc1_wardrv_fsm_fault_c_user_openocd_discover, sim_soc1_wardrv_fsm_fault_c_user_openocd_generic, sim_soc1_wardrv_fsm_fault_c_user_openocd_jtag]
+    needs: [sim_soc1_wardrv_fsm_fault_c_test_crc, sim_soc1_wardrv_fsm_fault_c_test_gic, sim_soc1_wardrv_fsm_fault_c_test_gpio, sim_soc1_wardrv_fsm_fault_c_test_i2c, sim_soc1_wardrv_fsm_fault_c_test_pwm, sim_soc1_wardrv_fsm_fault_c_test_ram, sim_soc1_wardrv_fsm_fault_c_test_spi, sim_soc1_wardrv_fsm_fault_c_test_spinlock, sim_soc1_wardrv_fsm_fault_c_test_timer, sim_soc1_wardrv_fsm_fault_c_test_uart, sim_soc1_wardrv_fsm_fault_c_user_loop, sim_soc1_wardrv_fsm_fault_c_user_loop_fault_none, sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_pc, sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile_double, sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile_single, sim_soc1_wardrv_fsm_fault_c_user_loop_sequence, sim_soc1_wardrv_fsm_fault_c_user_openocd_discover, sim_soc1_wardrv_fsm_fault_c_user_openocd_generic, sim_soc1_wardrv_fsm_fault_c_user_openocd_jtag]
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
