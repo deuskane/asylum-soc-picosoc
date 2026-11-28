@@ -223,9 +223,15 @@ CAPI=2:
 #                               picosoc_inject_cpu : mask of 4 bits ; tb :
 #                               sim_tap_inject_cpu (12 bits), jtag_inject_cpu (HWLA
 #                               triggered by the bit 3) ; README : Resources
+# 2026-11-28  4.8.6    mrosiere tb : scenario inject_cpu (user_loop.c, INJECT [7:4] =
+#                               TB_INJECT_CPU inside the CPU copy 0, the Loop lines go
+#                               on without reset), targets
+#                               sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_pc
+#                               (inject_i(0)) and _regfile (inject_i(3)) for the labs
+#                               that harden WardRV
 #-----------------------------------------------------------------------------
 
-name        : asylum:soc:PicoSoC:4.8.5
+name        : asylum:soc:PicoSoC:4.8.6
 description : SoC with OpenBlaze8/WardRV, switch, led, UART, SPI, I2C, PWM, GIC, Timer, RAM, CRC, Spinlock and Mailbox
 
 #=========================================
