@@ -64,6 +64,9 @@
 --                               of the labs only : no JTAG over the UART
 --                               (remote_bitbang BFM), no SPI byte of the
 --                               "Loop" lines
+-- 2026-11-27  2.15     mrosiere Student branch : no scenario hwla : no copy of
+--                               the user ROM, no HWLA_* generics (the JTAG BFM
+--                               stays for the scenario inject_cpu)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -84,7 +87,6 @@ use     asylum_uvvm.jtag_bfm_pkg.all;
 
 library asylum;
 use     asylum.PicoSoC_pkg.all;
-use     asylum.ROM_user_pkg.all;
 use     asylum.spi_pkg.all;
 use     asylum.string_pkg.all;
 
@@ -104,10 +106,6 @@ entity tb_PicoSoC is
     ;USER_SAFETY           : string   := "lock-step" -- "none" / "lock-step" / "tmr"
     ;USER_FAULT_INJECTION  : boolean  := True
     ;DEBUG_ENABLE          : boolean  := True
-    ;HWLA_DEPTH            : positive := 64          -- DEBUG_ENABLE : samples of a capture
-    ;HWLA_PRE_TRIGGER      : natural  := 32          -- DEBUG_ENABLE : samples before the trigger sample
-    ;HWLA_TIMESTAMP_WIDTH  : natural  := 16          -- DEBUG_ENABLE : width of the timestamp of a sample
-    ;HWLA_LINK             : string   := "uart"      -- DEBUG_ENABLE : link of the captures, "uart" / "jtag"
     ;USER_CPU_DEBUG_ENABLE       : boolean := False
     ;SUPERVISOR_CPU_DEBUG_ENABLE : boolean := False
     ;CPU_MODEL             : string   := ""          -- "OpenBlaze8" / "WardRV_fsm"
@@ -148,16 +146,12 @@ architecture tb of tb_PicoSoC is
 
   -- JTAG chain of the DUT
   constant C_JTAG                  : t_jtag_chain := jtag_chain(USER_NB_CPU * boolean'pos(USER_CPU_DEBUG_ENABLE), SUPERVISOR_CPU_DEBUG_ENABLE,
-                                                                DEBUG_ENABLE and HWLA_LINK = "jtag", DEBUG_ENABLE);
+                                                                false, DEBUG_ENABLE);
 
   constant C_CFG                   : t_tb_cfg := (
     clk_period => TB_PERIOD,
     clk_ratio  => FSYS/FSYS_INT,
     timeout    => TB_WATCHDOG * TB_PERIOD,
-    hwla_depth       => HWLA_DEPTH,
-    hwla_pre_trigger => HWLA_PRE_TRIGGER,
-    hwla_ts_width    => HWLA_TIMESTAMP_WIDTH,
-    hwla_jtag        => HWLA_LINK = "jtag",
     jtag       => C_JTAG,
     inject_cpu => TB_INJECT_CPU,
     it_on      => C_IT_ON,
@@ -215,10 +209,6 @@ architecture tb of tb_PicoSoC is
   signal  pwm_o                    : std_logic;
   signal  debug_uart_tx_o          : std_logic;
 
-  -- Copy of the user ROM (reference of the instruction bus in the scenario hwla)
-  signal  rom_addr                 : std_logic_vector(ROM_user_ADDR_WIDTH-1 downto 0) := (others => '0');
-  signal  rom_data                 : std_logic_vector(ROM_user_DATA_WIDTH-1 downto 0);
-
 begin  -- architecture tb
 
   -----------------------------------------------------------------------------
@@ -237,10 +227,6 @@ begin  -- architecture tb
     ,USER_SPI_NB_IO        => USER_SPI_NB_IO
     ,RESET_POLARITY        => RESET_POLARITY
     ,DEBUG_ENABLE          => DEBUG_ENABLE
-    ,HWLA_DEPTH            => HWLA_DEPTH
-    ,HWLA_PRE_TRIGGER      => HWLA_PRE_TRIGGER
-    ,HWLA_TIMESTAMP_WIDTH  => HWLA_TIMESTAMP_WIDTH
-    ,HWLA_LINK             => HWLA_LINK
     ,USER_CPU_DEBUG_ENABLE       => USER_CPU_DEBUG_ENABLE
     ,SUPERVISOR_CPU_DEBUG_ENABLE => SUPERVISOR_CPU_DEBUG_ENABLE
     ,SUPERVISOR            => SUPERVISOR
@@ -310,17 +296,6 @@ begin  -- architecture tb
   -- Clock
   -----------------------------------------------------------------------------
   clock_generator(clk_i, clk_ena, TB_PERIOD, "TB Clock");
-
-  -----------------------------------------------------------------------------
-  -- Copy of the user ROM
-  -----------------------------------------------------------------------------
-  ins_rom_user : entity asylum.ROM_user(rom)
-    port map
-    (clk_i            => clk_i
-    ,cke_i            => '1'
-    ,address_i        => rom_addr
-    ,instruction_o    => rom_data
-    );
 
   -----------------------------------------------------------------------------
   -- Memory Model
@@ -452,7 +427,7 @@ begin  -- architecture tb
 
       log(ID_LOG_HDR, "TEST " & integer'image(i) & "/" & integer'image(list_length(TESTS_LIST)) & " : " & list_item(TESTS_LIST, i), C_SCOPE);
       run_test(list_item(TESTS_LIST, i), C_CFG, clk_i, switch_i, debug_mux_sel_i, it_user_i, inject_error_i, led0_o, led1_o, led_diff_o, uart_rx, uart_tx_io,
-               jtag_if, i2c_if, pwm_o, debug_uart_tx_o, rom_addr, rom_data);
+               jtag_if, i2c_if, pwm_o);
     end loop;
 
     report_alert_counters(FINAL);

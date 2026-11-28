@@ -37,6 +37,8 @@
 --                               (nb_cpu, tmr, debug, fault, supervisor,
 --                               spi_byte, bitbang, uart_get_line_quiet,
 --                               uart_quiet, uart_echo, hex)
+-- 2026-11-27  1.11     mrosiere Student branch : the HWLA fields of t_tb_cfg
+--                               (no scenario hwla)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -69,10 +71,6 @@ package tb_PicoSoC_bfm_pkg is
     clk_period : time;               -- period of clk_i
     clk_ratio  : positive;           -- clk_i cycles per cycle of the SoC clock
     timeout    : time;               -- maximum duration of one wait
-    hwla_depth       : positive;     -- HWLA_DEPTH
-    hwla_pre_trigger : natural;      -- HWLA_PRE_TRIGGER
-    hwla_ts_width    : natural;      -- HWLA_TIMESTAMP_WIDTH
-    hwla_jtag        : boolean;      -- HWLA_LINK = "jtag" : captures read through the TAP of jtag_axis (else debug_uart_tx_o)
     jtag       : t_jtag_chain;       -- JTAG chain
     inject_cpu : natural;            -- TB_INJECT_CPU : mask of the injection inside the CPU copy 0 (INJECT [7:4], scenario inject_cpu)
     it_on      : std_logic;          -- active level of it_user_i  (USER_IT_POLARITY)
