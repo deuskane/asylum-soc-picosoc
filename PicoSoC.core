@@ -767,6 +767,7 @@ filesets:
       - sim/picosoc/tb_PicoSoC_it_user_pkg.vhd
       - sim/picosoc/tb_PicoSoC_uart_pkg.vhd
       - sim/picosoc/tb_PicoSoC_sequence_pkg.vhd
+      - sim/picosoc/tb_PicoSoC_inject_cpu_pkg.vhd
       - sim/picosoc/tb_PicoSoC_fault_lock_step_pkg.vhd
       - sim/picosoc/tb_PicoSoC_fault_tmr_pkg.vhd
       - sim/picosoc/tb_PicoSoC_fault_diff_pkg.vhd
@@ -2200,6 +2201,50 @@ targets:
       - SPI_MODEL=none
       - FIRMWARE=user_loop
       - TESTS_LIST=sequence,switch
+
+  #---------------------------------------
+  # Injection inside the CPU copy 0 while user_loop.c runs (labs that harden
+  # WardRV, inject_i of cpu_wrapper) : WardRV_fsm, supervisor, SAFETY none,
+  # fault injection, DEBUG_ENABLE (injection / status TAP on the JTAG pins of
+  # the UART pads), scenario inject_cpu. The reference CPU ignores inject_i :
+  # the lines go on ; a hardened CPU passes when it corrects the error, fails
+  # when it reports it (reset of the user SoC by the supervisor)
+  #---------------------------------------
+  sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_pc: &sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu
+  #---------------------------------------
+    << : *sim
+    description       : Simulation of the test esw/demo/user_loop.c           - With    Supervisor, Safety None     , With    Fault Injection, DEBUG_ENABLE, scenario inject_cpu with TB_INJECT_CPU=1 (INJECT [7:4] = 0001, inject_i(0) of the CPU copy 0, e.g. one copy of a TMR PC, labo04), the Loop lines go on without reset (a hardened CPU passes when it corrects the error, fails when it reports it, e.g. parity of the PC)
+    generate          : [gen_rv32i_user_loop,gen_rv32i_supervisor_c]
+    parameters        :
+      - CPU_MODEL=WardRV_fsm
+      - FSYS=25000000
+      - FSYS_INT=12500000
+
+      # SoC User Configuration
+      - USER_BAUD_RATE=921600
+
+      # Platform Configuration
+      - SUPERVISOR=true
+      - USER_SAFETY=none
+      - USER_FAULT_INJECTION=true
+
+      # Debug
+      - DEBUG_ENABLE=true
+
+      # Test Bench Configuration
+      - TB_WATCHDOG=200000
+      - SPI_MODEL=none
+      - FIRMWARE=user_loop
+      - TB_INJECT_CPU=1
+      - TESTS_LIST=inject_cpu
+
+  #---------------------------------------
+  sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_regfile:
+  #---------------------------------------
+    << : *sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu
+    description       : Simulation of the test esw/demo/user_loop.c           - With    Supervisor, Safety None     , With    Fault Injection, DEBUG_ENABLE, scenario inject_cpu with TB_INJECT_CPU=8 (INJECT [7:4] = 1000, inject_i(3) of the CPU copy 0, e.g. one bit of the next word written in an ECC register file, labo05), the Loop lines go on without reset (a hardened CPU passes when it corrects the error, a single-bit error of the ECC)
+    parameters_append :
+      - TB_INJECT_CPU=8
 
   #---------------------------------------
   sim_soc1_wardrv_fsm_c_user_uart:
@@ -3789,7 +3834,7 @@ parameters :
     paramtype   : generic
 
   TESTS_LIST :
-    description : Testbench scenarios, separated by ',' (switch, it_user, uart, sequence, fault_lock_step, fault_tmr, fault_diff, hwla, hwla_tap, hello, pad_mux, jtag_chain, jtag_inject, jtag_inject_cpu, jtag_status, jtag_cpu_user, jtag_cpu_supervisor, bitbang_chain, bitbang_inject, bitbang_cpu, jtag_last, test_<ip> / basic, fault_lock_step, fault_tmr, sequence for tb_PicoSoC_modbus_rtu)
+    description : Testbench scenarios, separated by ',' (switch, it_user, uart, sequence, inject_cpu, fault_lock_step, fault_tmr, fault_diff, hwla, hwla_tap, hello, pad_mux, jtag_chain, jtag_inject, jtag_inject_cpu, jtag_status, jtag_cpu_user, jtag_cpu_supervisor, bitbang_chain, bitbang_inject, bitbang_cpu, jtag_last, test_<ip> / basic, fault_lock_step, fault_tmr, sequence for tb_PicoSoC_modbus_rtu)
     datatype    : str
     paramtype   : generic
 
@@ -3809,5 +3854,11 @@ parameters :
     description : Testbench timeout of one wait (clk_i cycles)
     datatype    : int
     default     : 10000
+    paramtype   : generic
+
+  TB_INJECT_CPU :
+    description : Scenario inject_cpu of tb_PicoSoC, mask of 4 bits written in INJECT [7:4] (inside the CPU copy 0, bit k to inject_i(k) of its cpu_wrapper), 1 to 15
+    datatype    : int
+    default     : 1
     paramtype   : generic
 

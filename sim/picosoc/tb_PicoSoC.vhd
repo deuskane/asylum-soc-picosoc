@@ -61,6 +61,7 @@
 --                               (was p_bitbang)
 -- 2026-11-27  2.12     mrosiere HWLA_LINK : HWLA captures on debug_uart_tx_o
 --                               or through the TAP of jtag_axis (JTAG chain)
+-- 2026-11-28  2.13     mrosiere TB_INJECT_CPU (scenario inject_cpu)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -119,6 +120,7 @@ entity tb_PicoSoC is
     ;FIRMWARE              : string   := "user"      -- Program of the user ROM (C_FIRMWARES)
     ;TB_WATCHDOG           : natural  := 10_000      -- Timeout of one wait (clk_i cycles)
     ;SPI_MODEL             : string   := "none"      -- "none" / "m25p40" / "s25fl512s"
+    ;TB_INJECT_CPU         : natural  := 1           -- inject_cpu : mask of 4 bits in INJECT [7:4] (CPU copy 0)
      );
 
 end entity tb_PicoSoC;
@@ -164,6 +166,7 @@ architecture tb of tb_PicoSoC is
     supervisor => SUPERVISOR,
     jtag       => C_JTAG,
     spi_byte   => to_spi_byte(FIRMWARE),
+    inject_cpu => TB_INJECT_CPU,
     it_on      => C_IT_ON,
     fault_on   => C_FAULT_ON,
     uart       => (

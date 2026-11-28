@@ -33,6 +33,7 @@
 --                               100 cycles
 -- 2026-11-27  1.8      mrosiere t_tb_cfg : hwla_jtag (HWLA_LINK), t_jtag_chain :
 --                               hwla (TAP of jtag_axis)
+-- 2026-11-28  1.9      mrosiere t_tb_cfg : inject_cpu (TB_INJECT_CPU)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -82,6 +83,7 @@ package tb_PicoSoC_bfm_pkg is
     supervisor : boolean;            -- SUPERVISOR
     jtag       : t_jtag_chain;       -- JTAG chain
     spi_byte   : t_spi_byte;         -- "Loop" lines of the user firmware with UART
+    inject_cpu : natural;            -- TB_INJECT_CPU : mask of the injection inside the CPU copy 0 (INJECT [7:4], scenario inject_cpu)
     it_on      : std_logic;          -- active level of it_user_i  (USER_IT_POLARITY)
     fault_on   : std_logic;          -- active level of inject_error_i (USER_FAULT_POLARITY)
     uart       : t_uart_bfm_config;  -- UART VIP configuration (bit time of the DUT)
