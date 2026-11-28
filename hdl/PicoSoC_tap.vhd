@@ -20,8 +20,9 @@
 --                  PicoSoC_inject), a level (a 1 -> 0 clears the trap) ;
 --                - written [7:4], [11:8], [15:12] : the error injection
 --                  inside the CPU copy 0, 1, 2 : the bit 4+4*i+k is the
---                  injection request k of copy i (e.g. bits 2:0 the copies
---                  of a TMR register of that CPU, bit 3 its register file),
+--                  injection request k of copy i (e.g. bits 1:0 the copies
+--                  of a TMR register of that CPU, bits 3:2 1 or 2 bits of a
+--                  word of its register file),
 --                  a pulse of one clk_i cycle on inject_cpu_o(4*i+k) for
 --                  each 0 -> 1 of the bit (one error per write) ;
 --                - written [3] : reserved (write 0) ;

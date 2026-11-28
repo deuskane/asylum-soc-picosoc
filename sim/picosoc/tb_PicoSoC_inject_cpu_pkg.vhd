@@ -8,8 +8,9 @@
 -- Description: Scenario inject_cpu of tb_PicoSoC, from reset (firmware
 --              user_loop, DEBUG_ENABLE, fault injection) : an error injected
 --              inside the CPU copy 0 while user_loop.c runs, for the labs
---              that harden WardRV (inject_i of cpu_wrapper : bits 2:0 e.g.
---              the copies of the PC, bit 3 e.g. the register file) :
+--              that harden WardRV (inject_i of cpu_wrapper : bits 1:0 e.g.
+--              the copies of the PC, bits 3:2 e.g. 1 or 2 bits of a word of
+--              the register file) :
 --              * the first 2 Loop lines are the reference (UART pads in
 --                mode 00)
 --              * UART pads to the JTAG pins (debug_mux_sel_i 10), the HWLA
@@ -27,7 +28,8 @@
 --              With the reference CPU (inject_i unused) the scenario
 --              passes ; with a hardened CPU it passes when the error is
 --              corrected (one TMR copy of the PC, one bit of an ECC word)
---              and fails when the CPU reports it (parity, two TMR copies :
+--              and fails when the CPU reports it (parity, two TMR copies,
+--              two bits of an ECC word :
 --              a reset of the user SoC, the lines restart from the loop 0)
 -------------------------------------------------------------------------------
 -- Copyright (c) 2026

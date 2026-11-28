@@ -13,8 +13,8 @@
 -- Description: The CPU of PicoSoC : sbi_OpenBlaze8 or sbi_WardRV_fsm
 --              (CPU_MODEL), with DEBUG_ENABLE the debug unit of WardRV_fsm.
 --              inject_i : error injection inside the CPU, 4 requests (e.g.
---              bits 2:0 : the copies of a TMR register, bit 3 : the register
---              file), a pulse of one clock cycle per injection (INJECT of
+--              bits 1:0 : the copies of a TMR register, bits 3:2 : 1 or 2
+--              bits of a word of the register file), a pulse of one clock cycle per injection (INJECT of
 --              the injection / status TAP : [7:4], [11:8], [15:12] for the
 --              CPU copy 0, 1, 2, see cpu_safety). Unused by the reference CPUs : free for a
 --              hardened CPU, connect it to your injection.
@@ -68,8 +68,9 @@ entity cpu_wrapper is
     interrupt_i      : in    std_logic;
     interrupt_ack_o  : out   std_logic;
 
-    -- Error injection inside the CPU : 4 requests (e.g. bits 2:0 the copies
-    -- of a TMR register, bit 3 the register file), one clock cycle per
+    -- Error injection inside the CPU : 4 requests (e.g. bits 1:0 the copies
+    -- of a TMR register, bits 3:2 1 or 2 bits of a word of the register
+    -- file), one clock cycle per
     -- injection. Unused here : free for a hardened CPU, connect it to your
     -- injection
     inject_i         : in    std_logic_vector(4-1 downto 0) := "0000";
