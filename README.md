@@ -464,7 +464,7 @@ To read a capture on the host, rebuild a VCD file from its bytes with [tools/hwl
 With `HWLA_LINK = "uart"`, the bytes of `debug_uart_tx_o` (or of the TX pad in mode `01`): saved by [tools/hwla/hwla_capture.sh](tools/hwla/hwla_capture.sh) `[-d device] [-b baud] [-o file] [-s bytes] [-n captures]` (the serial port set raw at `HWLA_BAUD_RATE`, the bytes appended to the file, the number of bytes and of complete captures shown as they arrive; 12288 bytes per capture by default: WardRV_fsm with the `HWLA_*` generics of the NG-MEDIUM targets; `-s 10240` for OpenBlaze8), then decoded, or read by `hwla2vcd.py` on the serial port directly:
 
 ```bash
-H=build/asylum_soc_PicoSoC_4.8.0/emu_ng_medium_soc3_wardrv_fsm_fault_debug-nxmap/hwla
+H=$(echo build/asylum_soc_PicoSoC_*/emu_ng_medium_soc3_wardrv_fsm_fault_debug-nxmap/hwla)    # build directory of the target, whatever the version
 tools/hwla/hwla_capture.sh -d /dev/ttyUSB1 -n 1                    # S5 S6 = 01 : capture.bin
 python3 $H/hwla2vcd.py capture.bin --args-file $H/hwla_wardrv_fsm.args -o capture.vcd
 # or directly on the serial port
@@ -483,7 +483,7 @@ telnet localhost 4444
 > picosoc_inject 0x0
 > picosoc_hwla_status                              # triggered, sending : a capture is waiting
 > picosoc_hwla_dump capture.bin                    # one capture of 12288 bytes (WardRV_fsm, NG-MEDIUM) in capture.bin
-H=build/asylum_soc_PicoSoC_4.8.0/emu_ng_medium_soc3_wardrv_fsm_fault_debug_hwla_jtag-nxmap/hwla
+H=$(echo build/asylum_soc_PicoSoC_*/emu_ng_medium_soc3_wardrv_fsm_fault_debug_hwla_jtag-nxmap/hwla)    # build directory of the target, whatever the version
 python3 $H/hwla2vcd.py capture.bin --args-file $H/hwla_wardrv_fsm.args -o capture.vcd
 ```
 
