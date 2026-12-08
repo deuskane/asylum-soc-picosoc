@@ -47,6 +47,9 @@
 -- 2026-11-27  3.18     mrosiere inject_cpu_i : injection inside the CPU of
 --                               each copy (cpu_safety), every cluster
 -- 2026-11-28  3.19     mrosiere inject_cpu_i of 12 bits : 4 requests per copy
+-- 2026-12-08  3.20     mrosiere UART_DEPTH_* and SPI_DEPTH_* : positive,
+--                               default 1 (FIFO depth 0 removed from the
+--                               UART, SPI and I2C IPs)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -90,11 +93,11 @@ entity PicoSoC_user is
   generic
     (CLOCK_FREQ             : integer  := 50000000
     ;BAUD_RATE              : integer  := 115200
-    ;UART_DEPTH_TX          : natural  := 0
-    ;UART_DEPTH_RX          : natural  := 0
-    ;SPI_DEPTH_CMD          : natural  := 0
-    ;SPI_DEPTH_TX           : natural  := 0
-    ;SPI_DEPTH_RX           : natural  := 0
+    ;UART_DEPTH_TX          : positive := 1
+    ;UART_DEPTH_RX          : positive := 1
+    ;SPI_DEPTH_CMD          : positive := 1
+    ;SPI_DEPTH_TX           : positive := 1
+    ;SPI_DEPTH_RX           : positive := 1
     ;NB_SWITCH              : positive := 8
     ;NB_LED0                : positive := 8
     ;NB_LED1                : positive := 8

@@ -268,8 +268,8 @@ Generics of `PicoSoC_top`:
 | `USER_NB_LED0` | positive | `8` | Width of `led0_o` (1 to 8) |
 | `USER_NB_LED1` | positive | `8` | Width of `led1_o` (1 to 8) |
 | `USER_BAUD_RATE` | integer | `115200` | UART baud rate (reset value of the baud counter) |
-| `USER_UART_DEPTH_TX` / `_RX` | natural | `0` | UART FIFO depths |
-| `USER_SPI_DEPTH_CMD` / `_TX` / `_RX` | natural | `0` | SPI FIFO depths |
+| `USER_UART_DEPTH_TX` / `_RX` | positive | `1` | UART FIFO depths (minimum 1) |
+| `USER_SPI_DEPTH_CMD` / `_TX` / `_RX` | positive | `1` | SPI FIFO depths (minimum 1) |
 | `USER_SPI_NB_IO` | natural | `8` | SPI data pads (up to 8) |
 | `USER_SAFETY` | string | `"lock-step"` | `"none"` / `"lock-step"` / `"tmr"` |
 | `USER_LOCK_STEP_DEPTH` | natural | `2` | Delay of CPU1 behind CPU0 in lock-step (cycles) |
@@ -301,7 +301,7 @@ PicoSoC has no register of its own: the software sees the registers of its perip
 | `0x18`-`0x1B` | SPI | `sbi_spi` (software prescaler, WP# / HOLD# handled) | ICN2 | [SPI_csr.md](https://github.com/deuskane/asylum-communication-spi/blob/main/hdl/csr/SPI_csr.md) |
 | `0x20`-`0x27` | UART | `sbi_uart` | ICN2 | [UART_csr.md](https://github.com/deuskane/asylum-communication-uart/blob/main/hdl/csr/UART_csr.md) |
 | `0x28`-`0x2F` | Timer | `sbi_timer` | ICN2 | [timer_csr.md](https://github.com/deuskane/asylum-component-timer/blob/main/hdl/csr/timer_csr.md) |
-| `0x30`-`0x33` | I2C | `sbi_I2C` (master and slave, FIFOs of depth 0, prescaler reset value `CLOCK_FREQ/400000-1`: SCL at 100 kHz) | ICN2 | [I2C_csr.md](https://github.com/deuskane/asylum-communication-i2c/blob/main/hdl/csr/I2C_csr.md) |
+| `0x30`-`0x33` | I2C | `sbi_I2C` (master and slave, FIFOs of depth 1, prescaler reset value `CLOCK_FREQ/400000-1`: SCL at 100 kHz) | ICN2 | [I2C_csr.md](https://github.com/deuskane/asylum-communication-i2c/blob/main/hdl/csr/I2C_csr.md) |
 | `0x34`-`0x37` | PWM | `sbi_PWM` (default generics: prescaler reset value `0xC2`) | ICN2 | [PWM_csr.md](https://github.com/deuskane/asylum-component-pwm/blob/main/hdl/csr/PWM_csr.md) |
 | `0x38`-`0x3F` | (unmapped) | default slave of ICN2: a write is ignored, a read returns 0 | ICN2 | - |
 | `0x40`-`0x7F` | RAM2 (shared) | `sbi_ram`, `USER_RAM2_DEPTH` bytes | ICN2 | - |
@@ -1122,15 +1122,15 @@ Outside the CI, GHDL writes a waveform `dut.fst`.
 | `asylum:target:techmap` | [asylum-target-techmap](https://github.com/deuskane/asylum-target-techmap) | `sync2dffrn` (resets, `debug_mux_sel_i` of the pad multiplexer, injection of the JTAG TDR), `obuf`, `iobuf` |
 | `asylum:component:clock_divider` | [asylum-component-clock_divider](https://github.com/deuskane/asylum-component-clock_divider) | SoC clock (`PicoSoC_clkrst`) |
 | `asylum:component:GPIO` | [asylum-component-gpio](https://github.com/deuskane/asylum-component-gpio) | `sbi_GPIO_irq`: switches, LEDs, supervisor GPIOs |
-| `asylum:communication:uart` | [asylum-communication-uart](https://github.com/deuskane/asylum-communication-uart) | `sbi_uart`; `uart_core` (>= 3.1.0): HWLA output (`PicoSoC_hwla`, transmitter only), JTAG over the UART (`PicoSoC_jtag_over_uart`, receiver and transmitter) |
+| `asylum:communication:uart` | [asylum-communication-uart](https://github.com/deuskane/asylum-communication-uart) | `sbi_uart` (>= 4.0.0: FIFOs of depth 1 at least); `uart_core` (>= 3.1.0): HWLA output (`PicoSoC_hwla`, transmitter only), JTAG over the UART (`PicoSoC_jtag_over_uart`, receiver and transmitter) |
 | `asylum:debug:HWLA` | [asylum-debug-hwla](https://github.com/deuskane/asylum-debug-hwla) | `hwla` (`DEBUG_ENABLE`); `tools/hwla2vcd.py` reads its captures, copied to `hwla/` of the work root of every target (>= 3.1.0: `--signal` and comments of the argument files of [tools/hwla](tools/hwla), copied next to it) |
 | `asylum:debug:jtag` | [asylum-debug-jtag](https://github.com/deuskane/asylum-debug-jtag) | `jtag_pad_mux` (UART pads), `jtag_tap`, `jtag_tdr_inout`, `jtag_tdr_in` (injection / status TAP), `jtag_bitbang` (JTAG over the UART, >= 1.1.0), `jtag_axis` (HWLA captures over JTAG, >= 1.3.0, with `fifo_async` of asylum-component-fifo >= 1.3.0), `jtag_pkg`; `tools/openocd/jtag_axis.tcl` (OpenOCD procedures of `jtag_axis`: a copy of it is in [tools/openocd](tools/openocd), sourced by `picosoc.cfg`) |
-| `asylum:communication:SPI` | [asylum-communication-spi](https://github.com/deuskane/asylum-communication-spi) | `sbi_spi`; `fmf:memory:flash_nor` (flash models of the testbench) |
+| `asylum:communication:SPI` | [asylum-communication-spi](https://github.com/deuskane/asylum-communication-spi) | `sbi_spi` (>= 3.0.0: FIFOs of depth 1 at least); `fmf:memory:flash_nor` (flash models of the testbench) |
 | `asylum:system:GIC` | [asylum-system-gic](https://github.com/deuskane/asylum-system-gic) | `sbi_GIC` (>= 2.0.0) |
 | `asylum:component:timer` | [asylum-component-timer](https://github.com/deuskane/asylum-component-timer) | `sbi_timer` |
 | `asylum:component:crc` | [asylum-component-crc](https://github.com/deuskane/asylum-component-crc) | `sbi_crc` |
 | `asylum:system:spinlock` | [asylum-system-spinlock](https://github.com/deuskane/asylum-system-spinlock) | `sbi_spinlock` |
-| `asylum:communication:I2C` | [asylum-communication-i2c](https://github.com/deuskane/asylum-communication-i2c) | `sbi_I2C` |
+| `asylum:communication:I2C` | [asylum-communication-i2c](https://github.com/deuskane/asylum-communication-i2c) | `sbi_I2C` (>= 2.0.0: FIFOs of depth 1 at least) |
 | `asylum:component:PWM` | [asylum-component-pwm](https://github.com/deuskane/asylum-component-pwm) | `sbi_PWM` |
 | `asylum:system:mailbox` | [asylum-system-mailbox](https://github.com/deuskane/asylum-system-mailbox) | `sbi_mailbox` (>= 1.1.0) |
 | `asylum:infrastructure:icn` | [asylum-infrastructure_icn](https://github.com/deuskane/asylum-infrastructure_icn) | `sbi_icn` |
