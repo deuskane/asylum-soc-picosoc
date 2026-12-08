@@ -8,8 +8,10 @@
 // Description:
 // sbi_I2C (asylum:communication:I2C), master and slave :
 // * master : for each byte, write its command to cmd, then the byte to
-//   data (write) or read it from data (read). This order works with FIFOs
-//   of depth 0 : the accesses wait for the I2C transfer
+//   data (write) or read it from data (read). The accesses to cmd and data
+//   are blocking : a write to a full FIFO, or a read of an empty RX FIFO,
+//   waits for the I2C transfer. With FIFOs of depth 1 (the default), a
+//   write is at most one command and one byte ahead of the transfer
 // * slave  : the bytes written by the remote master are read in data, the
 //   bytes it reads are written to data (SCL is stretched meanwhile)
 //-----------------------------------------------------------------------------
@@ -18,6 +20,7 @@
 // Revisions  :
 // Date        Version  Author   Description
 // 2026-11-21  1.0      mrosiere Created
+// 2026-12-08  1.1      mrosiere FIFOs of depth 1 at least (sbi_I2C 2.0.0)
 //-----------------------------------------------------------------------------
 
 #ifndef _i2c_h_

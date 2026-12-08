@@ -22,6 +22,8 @@
 // Revisions  :
 // Date        Version  Author   Description
 // 2026-11-21  1.0      mrosiere Created
+// 2026-12-08  1.1      mrosiere Comment of SPI_STATUS_MASK without the FIFOs
+//                               of depth 0 (sbi_SPI 3.0.0 : depth 1 at least)
 //-----------------------------------------------------------------------------
 
 #include <stdint.h>
@@ -38,8 +40,8 @@
 #define FLASH_PAGE          0x050000 // erased page (not in memory.mem)
 #define SPI_STATUS_BUSY_MSK 0x40     // SPI status : transfer in progress
 #define SPI_STATUS_IDLE     0x04     // SPI status : rx_empty, not busy
-#define SPI_STATUS_MASK     0x44     // (the TX and command flags of a FIFO of
-                                     // depth 0 follow the master handshake)
+#define SPI_STATUS_MASK     0x44     // busy and rx_empty only : nothing in
+                                     // progress, nothing received
 
 //--------------------------------------
 // Interrupt Sub Routine
