@@ -763,7 +763,7 @@ filesets:
       - ">=asylum:component:fifo:1.0.0"
       - ">=asylum:component:timer:2.0.0"
       - ">=asylum:component:ram:1.2.0"
-      - ">=asylum:processor:OpenBlaze8:1.0.0"
+      - ">=asylum:processor:OpenBlaze8:2.1.0" # memories with a random initial content in simulation
       - ">=asylum:processor:WardRV:1.2.0"
       
   #---------------------------------------
