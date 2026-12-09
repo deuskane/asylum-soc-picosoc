@@ -238,7 +238,9 @@ CAPI=2:
 #                               USER_SPI_DEPTH_* positive, default 1 (were 0) ;
 #                               OpenBlaze8 >= 2.1.0 (memories with a random
 #                               initial content in simulation) ; README :
-#                               Resources
+#                               Resources ; generic_check.cfg : write_mem
+#                               before read_mem (a word never written reads
+#                               'U', an unknown TDO fails the co-simulation)
 #-----------------------------------------------------------------------------
 
 name        : asylum:soc:PicoSoC:4.9.0
