@@ -232,9 +232,18 @@ CAPI=2:
 #                               harden WardRV ; comments : e.g. bits 1:0 of inject_i
 #                               the copies of a TMR register, bits 3:2 1 or 2 bits of
 #                               a word of the register file
+# 2026-12-08  4.9.0    mrosiere UART, SPI and I2C FIFOs of depth 1 at least
+#                               (asylum:communication:uart 4.0.0, SPI 3.0.0,
+#                               I2C 2.0.0) : USER_UART_DEPTH_* and
+#                               USER_SPI_DEPTH_* positive, default 1 (were 0) ;
+#                               OpenBlaze8 >= 2.1.0 (memories with a random
+#                               initial content in simulation) ; README :
+#                               Resources ; generic_check.cfg : write_mem
+#                               before read_mem (a word never written reads
+#                               'U', an unknown TDO fails the co-simulation)
 #-----------------------------------------------------------------------------
 
-name        : asylum:soc:PicoSoC:4.8.6
+name        : asylum:soc:PicoSoC:4.9.0
 description : SoC with OpenBlaze8/WardRV, switch, led, UART, SPI, I2C, PWM, GIC, Timer, RAM, CRC, Spinlock and Mailbox
 
 #=========================================
@@ -750,20 +759,20 @@ filesets:
       - ">=asylum:component:clock_divider:1.0.0"
       - ">=asylum:component:GPIO:1.0.0"
       - ">=asylum:component:crc:1.0.0"
-      - ">=asylum:communication:uart:3.1.0" # uart_core
-      - ">=asylum:communication:SPI:1.0.0"
+      - ">=asylum:communication:uart:4.0.0" # uart_core ; FIFO depth minimum 1
+      - ">=asylum:communication:SPI:3.0.0" # FIFO depth minimum 1
       - ">=asylum:infrastructure:icn:1.0.0"
       - ">=asylum:system:GIC:2.0.0"
       - ">=asylum:system:spinlock:1.0.0"
       - ">=asylum:system:mailbox:1.1.0"
-      - ">=asylum:communication:I2C:1.0.0"
+      - ">=asylum:communication:I2C:2.0.0" # FIFO depth minimum 1
       - ">=asylum:component:PWM:1.0.0"
       - ">=asylum:debug:HWLA:3.1.0" # hwla2vcd.py --signal, copied to hwla/
       - ">=asylum:debug:jtag:1.3.0" # jtag_bitbang, jtag_axis (HWLA_LINK jtag)
       - ">=asylum:component:fifo:1.0.0"
       - ">=asylum:component:timer:2.0.0"
       - ">=asylum:component:ram:1.2.0"
-      - ">=asylum:processor:OpenBlaze8:1.0.0"
+      - ">=asylum:processor:OpenBlaze8:2.1.0" # memories with a random initial content in simulation
       - ">=asylum:processor:WardRV:1.2.0"
       
   #---------------------------------------
@@ -3731,33 +3740,33 @@ parameters :
     paramtype   : generic
 
   USER_UART_DEPTH_TX :
-    description : UART TX Depth FIFO
+    description : UART TX FIFO depth (minimum 1)
     datatype    : int
-    default     : 0
+    default     : 1
     paramtype   : generic
 
   USER_UART_DEPTH_RX :
-    description : UART RX Depth FIFO
+    description : UART RX FIFO depth (minimum 1)
     datatype    : int
-    default     : 0
+    default     : 1
     paramtype   : generic
 
   USER_SPI_DEPTH_CMD :
-    description : SPI TX Depth FIFO
+    description : SPI CMD FIFO depth (minimum 1)
     datatype    : int
-    default     : 0
+    default     : 1
     paramtype   : generic
 
   USER_SPI_DEPTH_TX :
-    description : SPI TX Depth FIFO
+    description : SPI TX FIFO depth (minimum 1)
     datatype    : int
-    default     : 0
+    default     : 1
     paramtype   : generic
 
   USER_SPI_DEPTH_RX :
-    description : SPI RX Depth FIFO
+    description : SPI RX FIFO depth (minimum 1)
     datatype    : int
-    default     : 0
+    default     : 1
     paramtype   : generic
 
   USER_SPI_NB_IO :

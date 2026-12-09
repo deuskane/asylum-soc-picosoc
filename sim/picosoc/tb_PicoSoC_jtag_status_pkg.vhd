@@ -47,6 +47,7 @@
 -- 2026-11-27  1.6      mrosiere Flags of the HWLA above the resets ; capture
 --                               read through jtag_axis (HWLA_LINK "jtag")
 -- 2026-11-27  1.7      mrosiere Capture : the difference flags in the probes
+-- 2026-12-08  1.8      mrosiere Comment : UART FIFOs of depth 1 at least
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -163,10 +164,10 @@ package body tb_PicoSoC_jtag_status_pkg is
         v_diff := "101" when cfg.tmr else "001";
       end if;
       -- A request of one cycle : the trap keeps the error until the
-      -- difference flag (an UART write with FIFO depth 0 stalls the bus and
-      -- the fetches for a character time). A request held until led_diff
-      -- changes would outlive the reset of the user SoC and set the trap
-      -- again (a second error)
+      -- difference flag (an UART write to a full TX FIFO stalls the bus
+      -- and the fetches for up to a character time). A request held until
+      -- led_diff changes would outlive the reset of the user SoC and set the
+      -- trap again (a second error)
       inject_error(0, cfg, clk, inject);
       wait_value  (led_diff, v_diff, cfg, "led_diff after an error in CPU0");
       if cfg.supervisor

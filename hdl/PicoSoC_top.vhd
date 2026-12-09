@@ -89,6 +89,9 @@
 -- 2026-11-28  2.30     mrosiere 4 bits of injection inside each CPU copy
 --                               ([7:4], [11:8], [15:12], inject_cpu of 12
 --                               bits), all of them triggers of the HWLA
+-- 2026-12-08  2.31     mrosiere USER_UART_DEPTH_* and USER_SPI_DEPTH_* :
+--                               positive, default 1 (FIFO depth 0 removed
+--                               from the UART, SPI and I2C IPs)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -126,11 +129,11 @@ entity PicoSoC_top is
     ;USER_NB_LED0                : positive := 8
     ;USER_NB_LED1                : positive := 8
     ;USER_BAUD_RATE              : integer  := 115200
-    ;USER_UART_DEPTH_TX          : natural  := 0
-    ;USER_UART_DEPTH_RX          : natural  := 0
-    ;USER_SPI_DEPTH_CMD          : natural  := 0
-    ;USER_SPI_DEPTH_TX           : natural  := 0
-    ;USER_SPI_DEPTH_RX           : natural  := 0
+    ;USER_UART_DEPTH_TX          : positive := 1
+    ;USER_UART_DEPTH_RX          : positive := 1
+    ;USER_SPI_DEPTH_CMD          : positive := 1
+    ;USER_SPI_DEPTH_TX           : positive := 1
+    ;USER_SPI_DEPTH_RX           : positive := 1
     ;USER_SPI_NB_IO              : natural  := 8
     ;USER_SAFETY                 : string   := "lock-step" -- "none" / "lock-step" / "tmr"
     ;USER_LOCK_STEP_DEPTH        : natural  := 2
