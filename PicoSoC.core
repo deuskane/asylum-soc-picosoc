@@ -263,9 +263,13 @@ CAPI=2:
 #                               sim_soc1_wardrv_fsm_fault_c_user_loop_inject_cpu_pc
 #                               (PC), _regfile_single and _regfile_double (1 or 2
 #                               bits of a word of the register file)
+# 2026-12-11  4.8.7    mrosiere Student branch : dependencies pinned (=) to the
+#                               versions of asylum-cores of 2026-11-28 (uart 4.0.0
+#                               no longer accepts a FIFO depth of 0), stack pinned
+#                               for OpenBlaze8
 #-----------------------------------------------------------------------------
 
-name        : asylum:soc:PicoSoC:4.8.6
+name        : asylum:soc:PicoSoC:4.8.7
 description : SoC with OpenBlaze8/WardRV, switch, led, UART, SPI, I2C, PWM, GIC, Timer, RAM, CRC, Spinlock and Mailbox
 
 #=========================================
@@ -418,7 +422,7 @@ filesets:
   pbcc_dep:
   #---------------------------------------
     depend:
-      - ">=asylum:utils:generators:1.0.0"      
+      - "=asylum:utils:generators:2.11.0"      
 
   #---------------------------------------
   files_hdl:
@@ -443,25 +447,26 @@ filesets:
     file_type    : vhdlSource
     logical_name : asylum
     depend       :
-      - ">=asylum:utils:pkg:1.11.0" # vote of sbi_pkg
-      - ">=asylum:target:techmap:1.0.0"
-      - ">=asylum:component:clock_divider:1.0.0"
-      - ">=asylum:component:GPIO:1.0.0"
-      - ">=asylum:component:crc:1.0.0"
-      - ">=asylum:communication:uart:3.1.0" # uart_core
-      - ">=asylum:communication:SPI:1.0.0"
-      - ">=asylum:infrastructure:icn:1.0.0"
-      - ">=asylum:system:GIC:2.0.0"
-      - ">=asylum:system:spinlock:1.0.0"
-      - ">=asylum:system:mailbox:1.1.0"
-      - ">=asylum:communication:I2C:1.0.0"
-      - ">=asylum:component:PWM:1.0.0"
-      - ">=asylum:debug:HWLA:3.1.0" # hwla2vcd.py --signal, copied to hwla/
-      - ">=asylum:debug:jtag:1.3.0" # jtag_bitbang, jtag_axis (HWLA_LINK jtag)
-      - ">=asylum:component:fifo:1.0.0"
-      - ">=asylum:component:timer:2.0.0"
-      - ">=asylum:component:ram:1.2.0"
-      - ">=asylum:processor:OpenBlaze8:1.0.0"
+      - "=asylum:utils:pkg:1.12.0" # vote of sbi_pkg
+      - "=asylum:target:techmap:1.0.0"
+      - "=asylum:component:clock_divider:2.1.0"
+      - "=asylum:component:GPIO:2.1.0"
+      - "=asylum:component:crc:1.2.0"
+      - "=asylum:communication:uart:3.2.0" # uart_core
+      - "=asylum:communication:SPI:2.2.0"
+      - "=asylum:infrastructure:icn:1.4.0"
+      - "=asylum:system:GIC:2.0.0"
+      - "=asylum:system:spinlock:1.0.2"
+      - "=asylum:system:mailbox:1.1.0"
+      - "=asylum:communication:I2C:1.0.0"
+      - "=asylum:component:PWM:1.0.0"
+      - "=asylum:debug:HWLA:3.1.0" # hwla2vcd.py --signal, copied to hwla/
+      - "=asylum:debug:jtag:1.3.0" # jtag_bitbang, jtag_axis (HWLA_LINK jtag)
+      - "=asylum:component:fifo:1.3.0"
+      - "=asylum:component:timer:4.0.0"
+      - "=asylum:component:ram:1.3.0"
+      - "=asylum:processor:OpenBlaze8:2.0.0"
+      - "=asylum:component:stack:1.2.0"          # dependency of OpenBlaze8
       - "=asylum:processor:WardRV:1.5.0"
       
   #---------------------------------------
@@ -487,10 +492,10 @@ filesets:
       - sim/mem/memoryOTP.mem      : {file_type : user, copyto : memoryOTP.mem}
     file_type : vhdlSource-2008
     depend :
-      - ">=asylum:utils:pkg:1.10.0" # string_pkg list_* (TESTS_LIST)
-      - fmf:memory:flash_nor
-      - bitvis:verification:uvvm
-      - ">=asylum:verification:uvvm:1.3.0" # jtag_bfm_pkg (JTAG BFM, chain fields)
+      - "=asylum:utils:pkg:1.12.0" # string_pkg list_* (TESTS_LIST)
+      - "=fmf:memory:flash_nor:1.0.0"
+      - "=bitvis:verification:uvvm:2025.9.17"
+      - "=asylum:verification:uvvm:1.3.0" # jtag_bfm_pkg (JTAG BFM, chain fields)
 
   #---------------------------------------
   # OpenOCD co-simulations (tb_PicoSoC_openocd) : OpenOCD configurations
@@ -516,7 +521,7 @@ filesets:
       - sim/openocd/hwla_vcd.sh          : {file_type : user, copyto : openocd/hwla_vcd.sh}
     file_type : vhdlSource-2008
     depend :
-      - ">=asylum:verification:openocd:1.0.0" # rbb_jtag, rbb_axis, rbb_server.c, cosim.sh
+      - "=asylum:verification:openocd:1.0.0" # rbb_jtag, rbb_axis, rbb_server.c, cosim.sh
       - "=asylum:processor:WardRV:1.5.0"      # gdb_lib.py
 
   #---------------------------------------

@@ -96,14 +96,14 @@ The cores of the Asylum IPs are published in the FuseSoC library [asylum-cores](
 
 ### Simulation
 
-The branch keeps the version of `main` it comes from (VLNV `asylum:soc:PicoSoC:4.8.6`): in a clone of this branch, the core of the clone (`--cores-root .`, the Makefile) replaces the one of the library; give the version, else FuseSoC takes the latest PicoSoC of asylum-cores (`main`). WardRV is pinned to 1.5.0 (`=asylum:processor:WardRV:1.5.0` in `PicoSoC.core`: the labs keep the same CPU; `main` takes any later version):
+The branch comes from version 4.8.6 of `main` and has its own version (VLNV `asylum:soc:PicoSoC:4.8.7`, not used by `main`): in a clone of this branch, the core of the clone (`--cores-root .`, the Makefile) replaces the one of the library; give the version, else FuseSoC takes the latest PicoSoC of asylum-cores (`main`). Every dependency is pinned (`=` in `PicoSoC.core`, the versions of asylum-cores of 2026-11-28, WardRV 1.5.0): the labs keep the same CPU and IPs whatever asylum-cores publishes later (uart 4.0.0, for example, no longer accepts a FIFO depth of 0); `main` takes any later version:
 
 ```bash
 pip install fusesoc
 fusesoc library add https://github.com/deuskane/asylum-cores
 git clone -b student https://github.com/deuskane/asylum-soc-picosoc && cd asylum-soc-picosoc
 make sim_soc1_wardrv_fsm_fault_c_user_loop_sequence  # GHDL + RISC-V toolchain, log in log/
-fusesoc --cores-root . run --target sim_soc1_wardrv_fsm_fault_c_user_loop_fault_none asylum:soc:PicoSoC:4.8.6
+fusesoc --cores-root . run --target sim_soc1_wardrv_fsm_fault_c_user_loop_fault_none asylum:soc:PicoSoC:4.8.7
 ```
 
 `make help`, `make nonreg_sim` (see [How to Run](#how-to-run)).
@@ -437,12 +437,12 @@ With `DEBUG_ENABLE = true`, `PicoSoC_top` instantiates `PicoSoC_hwla` ([hdl/Pico
   - `"jtag"`: `jtag_axis` of [asylum-debug-jtag](https://github.com/deuskane/asylum-debug-jtag) (>= 1.3.0), TX only (`RX_ENABLE = false`), 8-bit words, `DEPTH_TX = 4`: the bytes go into its TX FIFO (`fifo_async`: written on the SoC clock, read on TCK) and the debugger reads them through its TAP, a stage of the JTAG chain between the supervisor CPU and the injection / status TAP (IDCODE `0x10004001`, see [UART pads and JTAG](#uart-pads-and-jtag)): instruction TX, one DR scan of 9 bits per byte, `{byte, valid}` (bit 0: valid, the byte is removed from the FIFO in Update-DR); instruction CONFIG (16 bits: TX enable, TX empty / full, RX enable, `DATA_WIDTH`). Back-pressure: the HWLA sends faster than any debugger reads; while the FIFO is full (`tready = 0`) the extraction of the HWLA waits with its byte held, so the capture stays in the RAM of the HWLA until it is read, nothing is lost and there is no overflow; the next capture starts after the last byte of this one is in the FIFO (a FIFO of a whole capture would only cost RAM). The TAP has no TRST* pin (its `trst_n` tied to 1): it is reset by the reset of the supervisor (power-on) and by 5 TCK with TMS = 1, like the other TAPs, and takes the TCK of the chain resynchronized on the SoC clock (the FIFO accepts any TCK). `debug_uart_tx_o` stays at `'1'` and the mode `01` of the UART pads sends nothing. A byte costs about 16 TCK (9 bits, a BYPASS bit per other TAP, the moves of TMS): with the FT232R at 1 MHz (`adapter speed 1000` of `ft232r.cfg`) about 60 kbyte/s on the wire, a capture of 12288 bytes in about 0.2 s, in practice more: the USB round trips of the scans of the bitbang driver dominate; through JTAG over the UART at 9600 baud, 3 bytes of 10 bits per scanned bit, about 20 captured bytes/s (a capture of 12288 bytes in about 10 minutes: prefer the UART link or the JTAG pins for the 1024-sample captures). These speeds are estimates, not measured on the board.
 - Flags: `status_o` of `PicoSoC_hwla`, read in the register STATUS of the injection / status TAP (above its other fields, see the injection / status TAP in [UART pads and JTAG](#uart-pads-and-jtag)): `arm` (`arm_i` of `hwla`, tied to 1: the HWLA is armed from the reset and again after each extraction, so there is no "not armed" state to read), `armed` (capture started, trigger not yet seen), `triggered` (trigger seen, capture not yet extracted: post-trigger samples, then the extraction), `sending` (`m_axis_tvalid` of `hwla`: a byte of the capture offered to the link, held while the link is busy). The link itself has no other flag (no overflow); with `HWLA_LINK = "jtag"` the CONFIG of `jtag_axis` tells whether a capture is waiting (TX not empty).
 
-To read a capture on the host, rebuild a VCD file from its bytes with [tools/hwla2vcd.py](https://github.com/deuskane/asylum-debug-hwla/blob/main/tools/hwla2vcd.py) of asylum-debug-hwla (>= 3.1.0: `--signal`, comments in the argument files) and the argument file of the CPU of [tools/hwla](tools/hwla). Both are in the build directory of every target, in `hwla/` of its work root: asylum-debug-hwla copies `hwla2vcd.py` there (fileset `tools` of its default target), PicoSoC copies its argument files next to it (`files_hdl`); for the bitstream of an NG-MEDIUM target, `build/asylum_soc_PicoSoC_<version>/<target>-nxmap/hwla/` (for example `build/asylum_soc_PicoSoC_4.8.6/emu_ng_medium_soc1_wardrv_fsm_fault_debug-nxmap/hwla/`). The argument files: [hwla_wardrv_fsm.args](tools/hwla/hwla_wardrv_fsm.args) or [hwla_openblaze8.args](tools/hwla/hwla_openblaze8.args), the generics of the HWLA of the NG-MEDIUM targets (`-n` 74 or 60 probes, `-d 1024 -p 16 -t 16 -w 8`) and the period of their SoC clock (`--period 80`, `FSYS_INT = 12.5 MHz`; another configuration: change these lines, or give the options after the file, which override them, as the hook of `_sim_soc2_wardrv_fsm_fault_c_user_openocd_hwla` does with `-d 64 -p 32`), then one `--signal=<name>=<msb>:<lsb>` per field of the probes (the names of the table above: only these signals and `trigger` are in the VCD file).
+To read a capture on the host, rebuild a VCD file from its bytes with [tools/hwla2vcd.py](https://github.com/deuskane/asylum-debug-hwla/blob/main/tools/hwla2vcd.py) of asylum-debug-hwla (>= 3.1.0: `--signal`, comments in the argument files) and the argument file of the CPU of [tools/hwla](tools/hwla). Both are in the build directory of every target, in `hwla/` of its work root: asylum-debug-hwla copies `hwla2vcd.py` there (fileset `tools` of its default target), PicoSoC copies its argument files next to it (`files_hdl`); for the bitstream of an NG-MEDIUM target, `build/asylum_soc_PicoSoC_<version>/<target>-nxmap/hwla/` (for example `build/asylum_soc_PicoSoC_4.8.7/emu_ng_medium_soc1_wardrv_fsm_fault_debug-nxmap/hwla/`). The argument files: [hwla_wardrv_fsm.args](tools/hwla/hwla_wardrv_fsm.args) or [hwla_openblaze8.args](tools/hwla/hwla_openblaze8.args), the generics of the HWLA of the NG-MEDIUM targets (`-n` 74 or 60 probes, `-d 1024 -p 16 -t 16 -w 8`) and the period of their SoC clock (`--period 80`, `FSYS_INT = 12.5 MHz`; another configuration: change these lines, or give the options after the file, which override them, as the hook of `_sim_soc2_wardrv_fsm_fault_c_user_openocd_hwla` does with `-d 64 -p 32`), then one `--signal=<name>=<msb>:<lsb>` per field of the probes (the names of the table above: only these signals and `trigger` are in the VCD file).
 
 With `HWLA_LINK = "uart"` (no target of this branch: set it in a `_debug` target), the bytes of `debug_uart_tx_o` (or of the TX pad in mode `01`): saved by [tools/hwla/hwla_capture.sh](tools/hwla/hwla_capture.sh) `[-d device] [-b baud] [-o file] [-s bytes] [-n captures]` (the serial port set raw at `HWLA_BAUD_RATE`, the bytes appended to the file, the number of bytes and of complete captures shown as they arrive; 12288 bytes per capture by default: WardRV_fsm with the `HWLA_*` generics of the NG-MEDIUM targets; `-s 10240` for OpenBlaze8), then decoded, or read by `hwla2vcd.py` on the serial port directly:
 
 ```bash
-H=build/asylum_soc_PicoSoC_4.8.6/<target>-nxmap/hwla
+H=build/asylum_soc_PicoSoC_4.8.7/<target>-nxmap/hwla
 tools/hwla/hwla_capture.sh -d /dev/ttyUSB1 -n 1                    # S5 S6 = 01 : capture.bin
 python3 $H/hwla2vcd.py capture.bin --args-file $H/hwla_wardrv_fsm.args -o capture.vcd
 # or directly on the serial port
@@ -461,7 +461,7 @@ telnet localhost 4444
 > picosoc_inject 0x0
 > picosoc_hwla_status                              # triggered, sending : a capture is waiting
 > picosoc_hwla_dump capture.bin                    # one capture of 12288 bytes (WardRV_fsm, NG-MEDIUM) in capture.bin
-H=build/asylum_soc_PicoSoC_4.8.6/emu_ng_medium_soc1_wardrv_fsm_fault_debug-nxmap/hwla
+H=build/asylum_soc_PicoSoC_4.8.7/emu_ng_medium_soc1_wardrv_fsm_fault_debug-nxmap/hwla
 python3 $H/hwla2vcd.py capture.bin --args-file $H/hwla_wardrv_fsm.args -o capture.vcd
 ```
 
@@ -859,7 +859,7 @@ To run a list of scenarios, build the target once, then run the list without rec
 
 ```bash
 make sim_soc1_wardrv_fsm_fault_c_user_loop            # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_soc1_wardrv_fsm_fault_c_user_loop asylum:soc:PicoSoC:4.8.6 --TESTS_LIST=sequence,fault_none
+fusesoc --cores-root . run --build-root build --no-export --run --target sim_soc1_wardrv_fsm_fault_c_user_loop asylum:soc:PicoSoC:4.8.7 --TESTS_LIST=sequence,fault_none
 ```
 
 To add a scenario: a package `tb_PicoSoC_<name>_pkg` with a procedure `run`, its name in `C_TESTS`, its applicability in `test_applies` and its case in `run_test` of [tb_PicoSoC_tests_pkg](sim/picosoc/tb_PicoSoC_tests_pkg.vhd), the file in the `files_sim` fileset, the name in the `TESTS_LIST` of a target, then `make mk/targets.txt` and `make ci_generate`.
