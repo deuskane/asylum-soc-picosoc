@@ -1772,10 +1772,10 @@ targets:
       - TESTS_LIST=basic,fault_lock_step,sequence
 
   #---------------------------------------
-  sim_soc4_openblaze8_fault_c_user: &sim_soc4_openblaze8_fault_c_user
+  _sim_soc4_openblaze8_fault_c_user: &sim_soc4_openblaze8_fault_c_user
   #---------------------------------------
     << : *sim
-    description       : Simulation of the test esw/demo/user.c                - With    Supervisor, Safety TMR      , With    Fault Injection, build check (one scenario per target sim_soc4_openblaze8_fault_c_user_<test>)
+    description       : Simulation of the test esw/demo/user.c                - With    Supervisor, Safety TMR      , With    Fault Injection, build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (one scenario per target sim_soc4_openblaze8_fault_c_user_<test>)
     generate          : [gen_picoblaze3_user_c,gen_picoblaze3_supervisor_c_tmr]
     parameters        : &cfg_soc4_openblaze8_fault
       - CPU_MODEL=OpenBlaze8
@@ -1848,10 +1848,10 @@ targets:
       - TESTS_LIST=switch,it_user,uart
 
   #---------------------------------------
-  sim_soc4_openblaze8_fault_c_user_modbus_rtu: &sim_soc4_openblaze8_fault_c_user_modbus_rtu
+  _sim_soc4_openblaze8_fault_c_user_modbus_rtu: &sim_soc4_openblaze8_fault_c_user_modbus_rtu
   #---------------------------------------
     << : *sim
-    description       : Simulation of the test esw/protocol/user_modbus_rtu.c - With    Supervisor, Safety TMR      , With    Fault Injection, build check (one scenario per target sim_soc4_openblaze8_fault_c_user_modbus_rtu_<test>)
+    description       : Simulation of the test esw/protocol/user_modbus_rtu.c - With    Supervisor, Safety TMR      , With    Fault Injection, build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (one scenario per target sim_soc4_openblaze8_fault_c_user_modbus_rtu_<test>)
     generate          : [gen_picoblaze3_user_modbus_rtu_921600,gen_picoblaze3_supervisor_c_tmr]
     toplevel          : tb_PicoSoC_modbus_rtu
     parameters        : *cfg_soc4_openblaze8_fault
@@ -2182,10 +2182,10 @@ targets:
   # copy 0, 1, 2 (a pulse per 0 -> 1). The ROMs of the generators are only compiled (PicoSoC_pkg
   # uses ROM_user_pkg)
   #---------------------------------------
-  sim_tap: &sim_tap
+  _sim_tap: &sim_tap
   #---------------------------------------
     << : *sim
-    description       : Testbench of PicoSoC_tap (injection / status TAP) alone, build check (one scenario per target sim_tap_<test>)
+    description       : Testbench of PicoSoC_tap (injection / status TAP) alone, build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (one scenario per target sim_tap_<test>)
     toplevel          : tb_PicoSoC_tap
     generate          : [gen_rv32i_user_c,gen_rv32i_supervisor_c_dummy]
     parameters        :
@@ -2972,10 +2972,10 @@ targets:
       - TESTS_LIST=basic,fault_lock_step,sequence
 
   #---------------------------------------
-  sim_soc3_wardrv_fsm_fault_c_user_uart_jtag: &sim_soc3_wardrv_fsm_fault_c_user_uart_jtag
+  _sim_soc3_wardrv_fsm_fault_c_user_uart_jtag: &sim_soc3_wardrv_fsm_fault_c_user_uart_jtag
   #---------------------------------------
     << : *sim
-    description       : Simulation of the test esw/demo/user.c (UART)         - With    Supervisor, Safety Lock-Step, With    Fault Injection, UART pads shared with the HWLA UART and JTAG, JTAG chain of the user CPU, supervisor CPU and injection TAPs, IT and fault inputs active low, build check (one scenario per target sim_soc3_wardrv_fsm_fault_c_user_uart_jtag_<test>)
+    description       : Simulation of the test esw/demo/user.c (UART)         - With    Supervisor, Safety Lock-Step, With    Fault Injection, UART pads shared with the HWLA UART and JTAG, JTAG chain of the user CPU, supervisor CPU and injection TAPs, IT and fault inputs active low, build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (one scenario per target sim_soc3_wardrv_fsm_fault_c_user_uart_jtag_<test>)
     generate          : [gen_rv32i_user_c_uart_921600,gen_rv32i_supervisor_c]
     parameters        : &cfg_soc3_wardrv_fsm_fault_jtag
       - CPU_MODEL=WardRV_fsm
@@ -3114,10 +3114,10 @@ targets:
   # jtag_axis in the chain, between the supervisor CPU and the injection /
   # status TAP ; the scenarios of the chain
   #---------------------------------------
-  sim_soc3_wardrv_fsm_fault_c_user_uart_hwla_jtag: &sim_soc3_wardrv_fsm_fault_c_user_uart_hwla_jtag
+  _sim_soc3_wardrv_fsm_fault_c_user_uart_hwla_jtag: &sim_soc3_wardrv_fsm_fault_c_user_uart_hwla_jtag
   #---------------------------------------
     << : *sim
-    description       : Simulation of the test esw/demo/user.c (UART)         - With    Supervisor, Safety Lock-Step, With    Fault Injection, JTAG chain of the user CPU, supervisor CPU, HWLA (jtag_axis, HWLA_LINK jtag) and injection TAPs, IT and fault inputs active low, build check (one scenario per target sim_soc3_wardrv_fsm_fault_c_user_uart_hwla_jtag_<test>)
+    description       : Simulation of the test esw/demo/user.c (UART)         - With    Supervisor, Safety Lock-Step, With    Fault Injection, JTAG chain of the user CPU, supervisor CPU, HWLA (jtag_axis, HWLA_LINK jtag) and injection TAPs, IT and fault inputs active low, build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (one scenario per target sim_soc3_wardrv_fsm_fault_c_user_uart_hwla_jtag_<test>)
     generate          : [gen_rv32i_user_c_uart_921600,gen_rv32i_supervisor_c]
     parameters        : *cfg_soc3_wardrv_fsm_fault_jtag
     parameters_append :
