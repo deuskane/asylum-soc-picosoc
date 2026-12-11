@@ -23,8 +23,8 @@
 --                  injection request k of copy i (e.g. bits 1:0 the copies
 --                  of a TMR register of that CPU, bits 3:2 1 or 2 bits of a
 --                  word of its register file),
---                  a pulse of one clk_i cycle on inject_cpu_o(4*i+k) for
---                  each 0 -> 1 of the bit (one error per write) ;
+--                  a level on inject_cpu_o(4*i+k) (synchronized) : the
+--                  injection lasts until the bit is written back to 0 ;
 --                - written [3] : reserved (write 0) ;
 --                - read : diff_i in [2:0], 0 above
 --              * PICOSOC_JTAG_IR_STATUS : jtag_tdr_in, reads status_i
@@ -34,9 +34,7 @@
 --              resets) : sampled directly in Capture-DR, without
 --              synchronizer (a value that changes during the capture may
 --              give a mix of old and new bits)
---              The injection is synchronized on clk_i (2 flip-flops per bit ;
---              inside the CPUs : then a register, the pulse on its rising
---              edge)
+--              The injection is synchronized on clk_i (2 flip-flops per bit)
 --              jtag_ini_i.tck is already resynchronized on clk_i by
 --              PicoSoC_top (one synchronizer for the whole JTAG chain) : the
 --              TCK domain is never clocked by the TCK pin
@@ -60,6 +58,9 @@
 --                               ([7:4], [11:8], [15:12], inject_cpu_o of 12
 --                               bits) : the reserved bits 7, 11, 15 are the
 --                               bit 3 of each copy
+-- 2026-12-11  1.5      mrosiere inject_cpu_o : a level (the bits of INJECT,
+--                               synchronized) until a write of 0, was a pulse
+--                               of one cycle per 0 -> 1
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -85,8 +86,8 @@ entity PicoSoC_tap is
 
     -- Error injection written through JTAG (synchronized on clk_i, active
     -- high) : outside the CPUs (bit i : copy i, a level), inside the CPUs
-    -- (bits 4*i+3 downto 4*i : copy i, a pulse of one cycle for each 0 -> 1
-    -- of a bit)
+    -- (bits 4*i+3 downto 4*i : copy i, a level until the bit is written
+    -- back to 0)
     ;inject_error_o   : out std_logic_vector(3-1 downto 0)
     ;inject_cpu_o     : out std_logic_vector(12-1 downto 0)
     );
@@ -110,8 +111,6 @@ architecture rtl of PicoSoC_tap is
   signal   tdo_status          : std_logic;
   signal   inject_tck_domain   : std_logic_vector(16-1 downto 0); -- [2:0] outside, [4+4*i+3:4+4*i] inside the CPU i
   signal   diff_capture        : std_logic_vector(16-1 downto 0);
-  signal   inject_cpu          : std_logic_vector(12-1 downto 0); -- Inside the CPUs, synchronized (4*i+k : CPU i, bit k)
-  signal   inject_cpu_r        : std_logic_vector(12-1 downto 0);
 
 begin  -- architecture rtl
 
@@ -194,23 +193,9 @@ begin  -- architecture rtl
         (clk_i            => clk_i
         ,arst_b_i         => arst_b_i
         ,d_i              => inject_tck_domain(4+4*i+k)
-        ,q_o              => inject_cpu(4*i+k)
+        ,q_o              => inject_cpu_o(4*i+k)
         );
     end generate gen_inject_cpu_sync;
   end generate gen_inject_sync;
-
-  -- Injection inside the CPUs : one pulse of one cycle per 0 -> 1
-  process (clk_i, arst_b_i) is
-  begin
-    if arst_b_i = '0'
-    then
-      inject_cpu_r <= (others => '0');
-    elsif rising_edge(clk_i)
-    then
-      inject_cpu_r <= inject_cpu;
-    end if;
-  end process;
-
-  inject_cpu_o <= inject_cpu and not inject_cpu_r;
 
 end architecture rtl;

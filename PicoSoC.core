@@ -267,9 +267,14 @@ CAPI=2:
 #                               versions of asylum-cores of 2026-11-28 (uart 4.0.0
 #                               no longer accepts a FIFO depth of 0), stack pinned
 #                               for OpenBlaze8
+# 2026-12-11  4.8.8    mrosiere Student branch : injection inside the CPUs (INJECT
+#                               [7:4], [11:8], [15:12]) a level until a write of 0
+#                               (as main 4.10.0, was a pulse of one cycle per
+#                               0 -> 1) ; picosoc_inject_cpu no longer writes 0 ;
+#                               README : two wrong TMR copies are not reported
 #-----------------------------------------------------------------------------
 
-name        : asylum:soc:PicoSoC:4.8.7
+name        : asylum:soc:PicoSoC:4.8.8
 description : SoC with OpenBlaze8/WardRV, switch, led, UART, SPI, I2C, PWM, GIC, Timer, RAM, CRC, Spinlock and Mailbox
 
 #=========================================

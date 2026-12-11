@@ -362,8 +362,8 @@ component PicoSoC_tap is
 
     -- Error injection written through JTAG (synchronized on clk_i, active
     -- high) : outside the CPUs (bit i : copy i, a level), inside the CPUs
-    -- (bits 4*i+3 downto 4*i : copy i, a pulse of one cycle for each 0 -> 1
-    -- of a bit)
+    -- (bits 4*i+3 downto 4*i : copy i, a level until the bit is written
+    -- back to 0)
     ;inject_error_o   : out std_logic_vector(3-1 downto 0)
     ;inject_cpu_o     : out std_logic_vector(12-1 downto 0)
     );
@@ -524,7 +524,7 @@ component PicoSoC_user is
                           
     ;it_i                  : in  std_logic
     ;inject_error_i        : in  std_logic_vector(        3-1 downto 0)
-    ;inject_cpu_i          : in  std_logic_vector(       12-1 downto 0) := (others => '0') -- Inside the CPU copy i : bits 4*i+3 downto 4*i, one cycle per injection
+    ;inject_cpu_i          : in  std_logic_vector(       12-1 downto 0) := (others => '0') -- Inside the CPU copy i : bits 4*i+3 downto 4*i, a level per request
     ;diff_o                : out std_logic_vector(        3-1 downto 0) -- bit 0 : cpu0 vs cpu1
                                                                         -- bit 1 : cpu1 vs cpu2
                                                                         -- bit 2 : cpu2 vs cpu0
@@ -574,7 +574,7 @@ component cpu_safety is
 
     -- Error injection and difference output
     ;inject_error_i        : in  std_logic_vector(3-1 downto 0)
-    ;inject_cpu_i          : in  std_logic_vector(12-1 downto 0) := (others => '0') -- Inside the CPU copy i : bits 4*i+3 downto 4*i (one cycle per injection)
+    ;inject_cpu_i          : in  std_logic_vector(12-1 downto 0) := (others => '0') -- Inside the CPU copy i : bits 4*i+3 downto 4*i (a level per request)
     ;diff_o                : out std_logic_vector(3-1 downto 0)
 
     -- Debug unit (DEBUG_ENABLE) : JTAG pins, power-on reset of the debug unit,
@@ -613,9 +613,8 @@ component cpu_wrapper is
 
     -- Error injection inside the CPU : 4 requests (e.g. bits 1:0 the copies
     -- of a TMR register, bits 3:2 1 or 2 bits of a word of the register
-    -- file), one clock cycle per
-    -- injection. Unused here : free for a hardened CPU, connect it to your
-    -- injection
+    -- file), each a level until INJECT is written back to 0. Unused here :
+    -- free for a hardened CPU, connect it to your injection
     inject_i         : in    std_logic_vector(4-1 downto 0) := "0000";
 
     -- Debug unit (DEBUG_ENABLE) : JTAG pins, power-on reset of the debug
