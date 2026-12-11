@@ -153,7 +153,7 @@ entity PicoSoC_user is
                           
     ;it_i                  : in  std_logic
     ;inject_error_i        : in  std_logic_vector(        3-1 downto 0)
-    ;inject_cpu_i          : in  std_logic_vector(       12-1 downto 0) := (others => '0') -- Inside the CPU copy i : bits 4*i+3 downto 4*i, one cycle per injection
+    ;inject_cpu_i          : in  std_logic_vector(       12-1 downto 0) := (others => '0') -- Inside the CPU copy i : bits 4*i+3 downto 4*i, a level per request
     ;diff_o                : out std_logic_vector(        3-1 downto 0) -- bit 0 : cpu0 vs cpu1
                                                                         -- bit 1 : cpu1 vs cpu2
                                                                         -- bit 2 : cpu2 vs cpu0

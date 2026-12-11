@@ -260,7 +260,7 @@ architecture rtl of PicoSoC_top is
   -- trapped in PicoSoC_inject
   signal   inject_error_button          : std_logic_vector(3-1 downto 0);
   signal   inject_error_jtag            : std_logic_vector(3-1 downto 0);
-  signal   inject_cpu                   : std_logic_vector(12-1 downto 0); -- Inside the CPUs (4*i+k : copy i, bit k) : a pulse per injection (TAP)
+  signal   inject_cpu                   : std_logic_vector(12-1 downto 0); -- Inside the CPUs (4*i+k : copy i, bit k) : a level per request (TAP)
   
   signal   debug_user                   : PicoSoC_user_debug_t      ;
   signal   debug_supervisor             : PicoSoC_supervisor_debug_t;
@@ -587,7 +587,7 @@ begin  -- architecture rtl
   -- in PicoSoC_hwla
   -- * Trigger : the error injection that reaches the CPUs (the traps of
   --   PicoSoC_inject of the copies present, buttons or TAP INJECT, and the
-  --   pulses of the injection inside the CPUs, with USER_FAULT_INJECTION), on
+  --   levels of the injection inside the CPUs, with USER_FAULT_INJECTION), on
   --   the rising edge of the OR of the copies : one capture per injection,
   --   in every safety configuration (SAFETY none too), even while a trap
   --   stays set
@@ -701,8 +701,8 @@ begin  -- architecture rtl
   -- * PICOSOC_JTAG_IR_INJECT (16 bits) : writes the error injection,
   --   [2:0] outside the CPUs (bit i : copy i, like inject_error_i,
   --   synchronized on clk, trapped in PicoSoC_inject), [7:4], [11:8],
-  --   [15:12] inside the CPU copy 0, 1, 2 (4 requests per copy, a pulse of
-  --   one clk cycle per 0 -> 1 on inject_cpu, to inject_i of cpu_wrapper :
+  --   [15:12] inside the CPU copy 0, 1, 2 (4 requests per copy, a level on
+  --   inject_cpu until written back to 0, to inject_i of cpu_wrapper :
   --   unused by the reference CPUs, free for a hardened CPU), [3] reserved ;
   --   reads diff in [2:0]
   -- * PICOSOC_JTAG_IR_STATUS : reads (from the LSB) led0_o, led1_o,

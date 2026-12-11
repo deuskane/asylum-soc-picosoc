@@ -14,7 +14,7 @@
 --              (CPU_MODEL), with DEBUG_ENABLE the debug unit of WardRV_fsm.
 --              inject_i : error injection inside the CPU, 4 requests (e.g.
 --              bits 1:0 : the copies of a TMR register, bits 3:2 : 1 or 2
---              bits of a word of the register file), a pulse of one clock cycle per injection (INJECT of
+--              bits of a word of the register file), each a level until INJECT is written back to 0 (INJECT of
 --              the injection / status TAP : [7:4], [11:8], [15:12] for the
 --              CPU copy 0, 1, 2, see cpu_safety). Unused by the reference CPUs : free for a
 --              hardened CPU, connect it to your injection.
@@ -70,9 +70,8 @@ entity cpu_wrapper is
 
     -- Error injection inside the CPU : 4 requests (e.g. bits 1:0 the copies
     -- of a TMR register, bits 3:2 1 or 2 bits of a word of the register
-    -- file), one clock cycle per
-    -- injection. Unused here : free for a hardened CPU, connect it to your
-    -- injection
+    -- file), each a level until INJECT is written back to 0. Unused here :
+    -- free for a hardened CPU, connect it to your injection
     inject_i         : in    std_logic_vector(4-1 downto 0) := "0000";
 
     -- Debug unit (DEBUG_ENABLE) : JTAG pins, power-on reset of the debug

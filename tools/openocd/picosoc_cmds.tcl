@@ -60,7 +60,7 @@ PicoSoC commands       [cpu] : user.cpu0 / user / user0, supervisor.cpu / sup,
  SoC (injection / status TAP, HWLA)
    picosoc_status, picosoc_inject <errors> (raw 16 bits : [2:0] outside the CPUs,
      [7:4] [11:8] [15:12] inside the CPU copy 0 1 2, a write of these also writes [2:0])
-   picosoc_inject_cpu <copy 0..2> <mask 4 bits> (inside a CPU copy, one pulse per bit)
+   picosoc_inject_cpu <copy 0..2> <mask 4 bits> (inside a CPU copy, until <mask> 0)
    picosoc_hwla_status, picosoc_hwla_dump <file>
 }
 }
