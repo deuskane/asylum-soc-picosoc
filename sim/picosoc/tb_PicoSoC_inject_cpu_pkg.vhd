@@ -16,8 +16,10 @@
 --              * UART pads to the JTAG pins (debug_mux_sel_i 10), the HWLA
 --                is armed (STATUS) ; INJECT written with the mask
 --                cfg.inject_cpu (TB_INJECT_CPU, 4 bits) in [7:4] (CPU copy
---                0 : one pulse per bit on inject_i of its cpu_wrapper), then
---                0 ; the injection reached the CPUs : the HWLA is triggered
+--                0 : a level on inject_i of its cpu_wrapper), held
+--                C_INJECT_HOLD (100 us : the firmware mostly waits for the
+--                UART, a short injection falls in a store and is not used),
+--                then 0 ; the injection reached the CPUs : the HWLA is triggered
 --                (STATUS : a mask of 0 would not trigger it)
 --              * UART pads back to the user UART : the Loop lines go on in
 --                sequence (the lines of the JTAG time are lost : the next
@@ -28,15 +30,19 @@
 --              With the reference CPU (inject_i unused) the scenario
 --              passes ; with a hardened CPU it passes when the error is
 --              corrected (one TMR copy of the PC, one bit of an ECC word)
---              and fails when the CPU reports it (parity, two TMR copies,
---              two bits of an ECC word :
---              a reset of the user SoC, the lines restart from the loop 0)
+--              and fails when the CPU reports it (parity, two bits of an
+--              ECC word : a reset of the user SoC, the lines restart from
+--              the loop 0) or when the error derails the firmware (no
+--              protection, two wrong TMR copies : not reported, the vote is
+--              wrong)
 -------------------------------------------------------------------------------
 -- Copyright (c) 2026
 -------------------------------------------------------------------------------
 -- Revisions  :
 -- Date        Version  Author   Description
 -- 2026-11-28  1.0      mrosiere Created
+-- 2026-12-11  1.1      mrosiere Injection inside the CPUs : a level, held
+--                               C_INJECT_HOLD (100 us) before the write of 0
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -92,6 +98,7 @@ package body tb_PicoSoC_inject_cpu_pkg is
     -- Flags of the HWLA in STATUS (from the LSB : arm, armed, triggered,
     -- sending), above the resets, switches, led_diff, LED1 and LED0
     constant C_ARMED   : std_logic_vector(4-1 downto 0) := "0011";
+    constant C_INJECT_HOLD : time := 100 us; -- Duration of the injection (the firmware mostly waits for the UART)
     variable v_status  : std_logic_vector(4+2+8+3+8+8-1 downto 0);
     variable v_flags   : std_logic_vector(4-1 downto 0);
 
@@ -153,17 +160,18 @@ package body tb_PicoSoC_inject_cpu_pkg is
     read_hwla  (true, v_flags);
     check_value(v_flags, C_ARMED, ERROR, "HWLA armed before the injection inside the CPU copy 0", C_TB_SCOPE);
 
-    -- INJECT [7:4] = mask (CPU copy 0), then 0
+    -- INJECT [7:4] = mask (CPU copy 0), held C_INJECT_HOLD, then 0
     v_write              := (others => '0');
     v_write(7 downto 4)  := std_logic_vector(to_unsigned(cfg.inject_cpu, 4));
     jtag_write_ir(ir_value => PICOSOC_JTAG_IR_INJECT, msg => "INJECT", jtag_if => jtag_if, scope => C_TB_SCOPE, config => jtag_config(cfg, C_TAP));
     jtag_scan_dr (data_value => v_write, data_out => v_read, msg => "INJECT [7:4] = 0x" & to_hstring(v_write(7 downto 4)) & " : CPU copy 0", jtag_if => jtag_if, scope => C_TB_SCOPE, config => jtag_config(cfg, C_TAP));
     check_value  (v_read, x"0000", ERROR, "INJECT reads diff 000 in [2:0], 0 in [15:3] (before the injection)", C_TB_SCOPE);
+    wait for C_INJECT_HOLD;
     jtag_scan_dr (data_value => x"0000", data_out => v_read, msg => "INJECT 0", jtag_if => jtag_if, scope => C_TB_SCOPE, config => jtag_config(cfg, C_TAP));
 
     -- The injection reached the CPUs : the HWLA is triggered
     read_hwla  (false, v_flags);
-    check_value(v_flags(2), '1', ERROR, "HWLA triggered : the pulses of INJECT [7:4] reached the CPU copy 0 (flags " & to_string(v_flags) & ")", C_TB_SCOPE);
+    check_value(v_flags(2), '1', ERROR, "HWLA triggered : the injection of INJECT [7:4] reached the CPU copy 0 (flags " & to_string(v_flags) & ")", C_TB_SCOPE);
 
     -- UART pads back to the user UART : the next complete line (a line may
     -- be cut by the change of the pads) is a line of the sequence, not a

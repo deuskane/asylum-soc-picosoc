@@ -16,8 +16,8 @@
 --              Error injection : inject_error_i(i) flips the instruction bit
 --              SEU_BIT(i) of the copy i (outside the CPU) ; inject_cpu_i
 --              (4*i+3 downto 4*i) goes to inject_i of the cpu_wrapper of
---              the copy i (inside the CPU : 4 requests, one clock cycle per
---              injection, unused by the reference CPUs, free for a hardened
+--              the copy i (inside the CPU : 4 requests, each a level until
+--              INJECT is written back to 0, unused by the reference CPUs, free for a hardened
 --              CPU), with FAULT_INJECTION
 -------------------------------------------------------------------------------
 -- Copyright (c) 2026
@@ -93,7 +93,7 @@ entity cpu_safety is
 
     -- Error injection and difference output
     ;inject_error_i        : in  std_logic_vector(3-1 downto 0)
-    ;inject_cpu_i          : in  std_logic_vector(12-1 downto 0) := (others => '0') -- Inside the CPU copy i : bits 4*i+3 downto 4*i (one cycle per injection)
+    ;inject_cpu_i          : in  std_logic_vector(12-1 downto 0) := (others => '0') -- Inside the CPU copy i : bits 4*i+3 downto 4*i (a level per request)
     ;diff_o                : out std_logic_vector(3-1 downto 0)
 
     -- Debug unit (DEBUG_ENABLE) : JTAG pins, power-on reset of the debug unit,

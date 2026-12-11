@@ -19,6 +19,8 @@
 -- Date        Version  Author   Description
 -- 2026-11-27  1.0      mrosiere Created
 -- 2026-11-28  1.1      mrosiere inject_cpu_o of 12 bits
+-- 2026-12-11  1.2      mrosiere inject_cpu_o : a level, given to the scenarios ;
+--                               rising edges counted (no more cycles at 1)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -59,7 +61,7 @@ architecture tb of tb_PicoSoC_tap is
   signal  status_i                 : std_logic_vector(8-1 downto 0) := x"A5";
   signal  inject_error_o           : std_logic_vector(3-1 downto 0);
   signal  inject_cpu_o             : std_logic_vector(12-1 downto 0);
-  signal  count                    : t_count := (pulses => (others => 0), cycles => (others => 0));
+  signal  count                    : t_count := (pulses => (others => 0));
 
 begin  -- architecture tb
 
@@ -92,21 +94,17 @@ begin  -- architecture tb
     ,inject_cpu_o     => inject_cpu_o
     );
 
-  -- Pulses and clk_i cycles at 1 of each bit of inject_cpu_o
+  -- Rising edges of each bit of inject_cpu_o
   p_count : process (clk_i) is
     variable v_last  : std_logic_vector(12-1 downto 0) := (others => '0');
-    variable v_count : t_count := (pulses => (others => 0), cycles => (others => 0));
+    variable v_count : t_count := (pulses => (others => 0));
   begin
     if rising_edge(clk_i)
     then
       for j in 0 to 12-1 loop
-        if inject_cpu_o(j) = '1'
+        if inject_cpu_o(j) = '1' and v_last(j) = '0'
         then
-          v_count.cycles(j) := v_count.cycles(j) + 1;
-          if v_last(j) = '0'
-          then
-            v_count.pulses(j) := v_count.pulses(j) + 1;
-          end if;
+          v_count.pulses(j) := v_count.pulses(j) + 1;
         end if;
       end loop;
       v_last := inject_cpu_o;
@@ -132,7 +130,7 @@ begin  -- architecture tb
       wait until falling_edge(clk_i);
       arst_b_i <= '1';
       log(ID_LOG_HDR, "TEST " & integer'image(i) & "/" & integer'image(list_length(TESTS_LIST)) & " : " & list_item(TESTS_LIST, i), C_SCOPE);
-      run_test(list_item(TESTS_LIST, i), clk_i, jtag_if, diff_i, inject_error_o, count);
+      run_test(list_item(TESTS_LIST, i), clk_i, jtag_if, diff_i, inject_error_o, inject_cpu_o, count);
     end loop;
 
     report_alert_counters(FINAL);

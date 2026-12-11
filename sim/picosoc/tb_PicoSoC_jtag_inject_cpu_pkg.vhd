@@ -18,8 +18,8 @@
 --              * [2:0] stayed 0 : no error injected outside the CPUs, and
 --                the reference CPUs do not use inject_i : no difference
 --                flag, the firmware still runs (LED0 follows new switches)
---              The pulses themselves (one SoC clock cycle per 0 -> 1, on the
---              bit of the copy) are checked on PicoSoC_tap by tb_PicoSoC_tap
+--              The levels themselves (on the bit of the copy, until INJECT
+--              is written back to 0) are checked on PicoSoC_tap by tb_PicoSoC_tap
 --              (scenario inject_cpu) : GHDL 6.0.0 crashes at the elaboration
 --              of an external name to inject_cpu_i of cpu_safety
 -------------------------------------------------------------------------------
@@ -28,6 +28,7 @@
 -- Revisions  :
 -- Date        Version  Author   Description
 -- 2026-11-27  1.0      mrosiere Created
+-- 2026-12-11  1.1      mrosiere Injection inside the CPUs : a level (comments)
 -- 2026-11-28  1.1      mrosiere 4 bits per CPU copy ; the HWLA triggered by
 --                               the bit 3 of the copy 0 alone
 -------------------------------------------------------------------------------

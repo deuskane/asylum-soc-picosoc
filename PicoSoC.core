@@ -241,9 +241,14 @@ CAPI=2:
 #                               Resources ; generic_check.cfg : write_mem
 #                               before read_mem (a word never written reads
 #                               'U', an unknown TDO fails the co-simulation)
+# 2026-12-11  4.10.0   mrosiere Injection inside the CPUs (INJECT [7:4], [11:8],
+#                               [15:12] of the injection / status TAP) : a level
+#                               until a write of 0, was a pulse of one cycle per
+#                               0 -> 1 ; picosoc_inject_cpu no longer writes 0
+#                               after the mask ; tb_PicoSoC_tap checks the level
 #-----------------------------------------------------------------------------
 
-name        : asylum:soc:PicoSoC:4.9.0
+name        : asylum:soc:PicoSoC:4.10.0
 description : SoC with OpenBlaze8/WardRV, switch, led, UART, SPI, I2C, PWM, GIC, Timer, RAM, CRC, Spinlock and Mailbox
 
 #=========================================
