@@ -1515,7 +1515,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="aijPha8IkRgdt4t_lcC4-60" parent="IInG4lIDwxJxQw_3yTLk-4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" value="&lt;b&gt;CPU 1&lt;/b&gt;&lt;div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;(cpu_wrapper)&lt;/div&gt;&lt;/div&gt;" vertex="1">
+        <mxCell id="aijPha8IkRgdt4t_lcC4-60" parent="IInG4lIDwxJxQw_3yTLk-4" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" value="&lt;b&gt;CPU 2&lt;/b&gt;&lt;div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;(cpu_wrapper)&lt;/div&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="120" width="120" x="860" y="860" as="geometry" />
         </mxCell>
         <mxCell id="qbRKQuJBq6UyEstYR33e-1" edge="1" parent="IInG4lIDwxJxQw_3yTLk-4" source="qbRKQuJBq6UyEstYR33e-0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="IInG4lIDwxJxQw_3yTLk-31">
