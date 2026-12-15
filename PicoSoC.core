@@ -454,6 +454,9 @@ filesets:
     depend       :
       - "=asylum:utils:pkg:1.12.0" # vote of sbi_pkg
       - "=asylum:target:techmap:1.0.0"
+      # Dependencies of techmap (same condition : one or the other)
+      -  "TARGET_NANOXPLORE_NG_MEDIUM ? (=nanoxplore:target:ng_medium:1.0.6)"
+      - "!TARGET_NANOXPLORE_NG_MEDIUM ? (=asylum:target:generic:1.1.6)"
       - "=asylum:component:clock_divider:2.1.0"
       - "=asylum:component:GPIO:2.1.0"
       - "=asylum:component:crc:1.2.0"
