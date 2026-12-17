@@ -92,6 +92,10 @@
 -- 2026-12-08  2.31     mrosiere USER_UART_DEPTH_* and USER_SPI_DEPTH_* :
 --                               positive, default 1 (FIFO depth 0 removed
 --                               from the UART, SPI and I2C IPs)
+-- 2026-12-17  2.32     mrosiere JTAG chain with jtag_chain_ini and
+--                               jtag_chain_tgt of jtag_pkg (stages
+--                               PICOSOC_JTAG_CHAIN_*) ; resets renamed
+--                               (arst_b_sys, arst_b_user_soc)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -290,9 +294,10 @@ begin  -- architecture rtl
   -----------------------------------------------------------------------------
   -- Clock and resets, in PicoSoC_clkrst
   -- * clk : clk_i divided by FSYS/FSYS_INT
-  -- * arst_b_sys : arst_i resynchronized, power-on reset of the
-  --   supervisor domain (board modules, debug units of the CPUs)
-  -- * arst_b_supervisor_soc : supervisor SoC (and ndmreset of its debugger)
+  -- * arst_b_sys : system reset (power-on), arst_i resynchronized : board
+  --   modules, debug units of the CPUs
+  -- * arst_b_supervisor_soc : supervisor SoC (reset by arst_b_sys, or by
+  --   ndmreset of its debugger), resynchronized on clk
   -- * arst_b_user_soc : user SoC (reset by the supervisor, or by ndmreset
   --   of its debugger), resynchronized on clk
   -----------------------------------------------------------------------------
@@ -441,7 +446,7 @@ begin  -- architecture rtl
   -- Push buttons (polarity USER_FAULT_POLARITY, resynchronized) or JTAG set
   -- the trap of a copy, even for one cycle ; the trap stays until a
   -- difference flag of the copy rises (or a 1 -> 0 of the TAP request).
-  -- Power-on reset : a reset of the user SoC does not clear a trap
+  -- System reset (arst_b_sys) : a reset of the user SoC does not clear a trap
   -----------------------------------------------------------------------------
   inject_error_button <= active_high(inject_error_i, USER_FAULT_POLARITY);
 
@@ -505,8 +510,7 @@ begin  -- architecture rtl
   -- JTAG over the UART pads (debug_mux_sel_i 11), in PicoSoC_jtag_over_uart :
   -- jtag_bitbang behind a UART (JTAG_BAUD_RATE), OpenOCD remote_bitbang. Its
   -- JTAG pins drive the JTAG chain in place of the JTAG pads (PicoSoC_pads).
-  -- Clock and reset of the supervisor : a reset of the user SoC keeps the
-  -- link.
+  -- System reset (arst_b_sys) : a reset of the user SoC keeps the link.
   -- Only with a TAP in the chain : else the TX pad stays idle (1) and the
   -- chain sees TCK 0, TMS 1
   -----------------------------------------------------------------------------
@@ -593,9 +597,10 @@ begin  -- architecture rtl
   -- * Captures sent byte per byte (tools/hwla2vcd.py of asylum-debug-hwla) :
   --   HWLA_LINK "uart" : on debug_uart_tx_o, UART HWLA_BAUD_RATE, 8 bits, no
   --   parity, 1 stop bit ; "jtag" : read by the debugger through the TAP of
-  --   jtag_axis (IDCODE PICOSOC_JTAG_IDCODE_HWLA), stage 3 of the JTAG chain
-  --   (a wire with "uart" or without DEBUG_ENABLE)
-  -- * One clock (clk) and the reset of the supervisor : a capture survives
+  --   jtag_axis (IDCODE PICOSOC_JTAG_IDCODE_HWLA), stage
+  --   PICOSOC_JTAG_CHAIN_HWLA of the JTAG chain (a wire with "uart" or
+  --   without DEBUG_ENABLE)
+  -- * One clock (clk) and the system reset (arst_b_sys) : a capture survives
   --   the reset of the user SoC by the supervisor
   -----------------------------------------------------------------------------
   gen_debug: if DEBUG_ENABLE = True
