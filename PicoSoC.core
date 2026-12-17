@@ -246,9 +246,16 @@ CAPI=2:
 #                               until a write of 0, was a pulse of one cycle per
 #                               0 -> 1 ; picosoc_inject_cpu no longer writes 0
 #                               after the mask ; tb_PicoSoC_tap checks the level
+# 2026-12-17  4.10.1   mrosiere Readability review : resets renamed (arst_b_sys,
+#                               arst_b_user_soc), JTAG chains with
+#                               jtag_chain_ini and jtag_chain_tgt of jtag_pkg
+#                               (asylum:debug:jtag 1.4.0), active_high and
+#                               active_low of logic_pkg (asylum:utils:pkg
+#                               1.13.0), hwla_uart_tx ; reset of the supervisor
+#                               SoC resynchronized on the SoC clock
 #-----------------------------------------------------------------------------
 
-name        : asylum:soc:PicoSoC:4.10.0
+name        : asylum:soc:PicoSoC:4.10.1
 description : SoC with OpenBlaze8/WardRV, switch, led, UART, SPI, I2C, PWM, GIC, Timer, RAM, CRC, Spinlock and Mailbox
 
 #=========================================
