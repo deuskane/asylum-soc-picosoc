@@ -118,6 +118,11 @@ package PicoSoC_pkg is
   constant PICOSOC_JTAG_IR_INJECT              : std_logic_vector(PICOSOC_JTAG_IR_WIDTH-1 downto 0) := "00010"; -- jtag_tdr_inout : inject_error (out), diff (in)
   constant PICOSOC_JTAG_IR_STATUS              : std_logic_vector(PICOSOC_JTAG_IR_WIDTH-1 downto 0) := "00011"; -- jtag_tdr_in    : LEDs, switches, resets
   
+  constant PICOSOC_JTAG_CHAIN_USER             : natural := 1;
+  constant PICOSOC_JTAG_CHAIN_SUPERVISOR       : natural := 2;
+  constant PICOSOC_JTAG_CHAIN_HWLA             : natural := 3;
+  constant PICOSOC_JTAG_CHAIN_INJECT           : natural := 4;
+  constant PICOSOC_JTAG_CHAIN_LENGTH           : natural := 4;
   -----------------------------------------------------------------------------
   -- PicoSoC_user_debug_t
   --

@@ -238,19 +238,13 @@ architecture rtl of PicoSoC_top is
   -- jtag_ini_pads : JTAG pins of the selected mode (JTAG pads or jtag_bitbang)
   -- jtag_ini      : the same with TCK resynchronized on clk, seen by every TAP of the chain
 
-  constant JTAG_CHAIN_USER              : natural := 1;
-  constant JTAG_CHAIN_SUPERVISOR        : natural := 2;
-  constant JTAG_CHAIN_HWLA              : natural := 3;
-  constant JTAG_CHAIN_INJECT            : natural := 4;
-  constant JTAG_CHAIN_LENGTH            : natural := 4;
-
   signal   jtag_ini_pads                : jtag_ini_t;
   signal   bitbang_jtag_ini             : jtag_ini_t;
 
   signal   jtag_tck                     : std_logic;
   signal   jtag_ini                     : jtag_ini_t;
-  signal   jtag_ini_chain               : jtag_inis_t(0 to JTAG_CHAIN_LENGTH);
-  signal   jtag_tgt_chain               : jtag_tgts_t(0 to JTAG_CHAIN_LENGTH);
+  signal   jtag_ini_chain               : jtag_inis_t(0 to PICOSOC_JTAG_CHAIN_LENGTH);
+  signal   jtag_tgt_chain               : jtag_tgts_t(0 to PICOSOC_JTAG_CHAIN_LENGTH);
   signal   jtag_tgt                     : jtag_tgt_t;
 
   -- ndmreset of the CPU debug units : 
@@ -386,8 +380,8 @@ begin  -- architecture rtl
     ,i2c_sda_oe_o         => i2c_sda_oe_o
     ,pwm_o                => pwm
     ,dbg_arst_b_i         => arst_b_sys
-    ,jtag_ini_i           => jtag_ini_chain(JTAG_CHAIN_USER)
-    ,jtag_tgt_o           => jtag_tgt_chain(JTAG_CHAIN_USER)
+    ,jtag_ini_i           => jtag_ini_chain(PICOSOC_JTAG_CHAIN_USER)
+    ,jtag_tgt_o           => jtag_tgt_chain(PICOSOC_JTAG_CHAIN_USER)
     ,ndmreset_o           => user_ndmreset
     );
 
@@ -418,8 +412,8 @@ begin  -- architecture rtl
       ,diff_i               => diff 
       ,debug_o              => debug_supervisor
       ,dbg_arst_b_i         => arst_b_sys
-      ,jtag_ini_i           => jtag_ini_chain(JTAG_CHAIN_SUPERVISOR)
-      ,jtag_tgt_o           => jtag_tgt_chain(JTAG_CHAIN_SUPERVISOR)
+      ,jtag_ini_i           => jtag_ini_chain(PICOSOC_JTAG_CHAIN_SUPERVISOR)
+      ,jtag_tgt_o           => jtag_tgt_chain(PICOSOC_JTAG_CHAIN_SUPERVISOR)
       ,ndmreset_o           => supervisor_ndmreset
        );
 
@@ -432,7 +426,7 @@ begin  -- architecture rtl
     debug_supervisor    <= (others => '0');
     supervisor_ndmreset <= '0';
 
-    jtag_tgt_chain(JTAG_CHAIN_SUPERVISOR) <= jtag_tgt_chain(JTAG_CHAIN_SUPERVISOR-1);
+    jtag_tgt_chain(PICOSOC_JTAG_CHAIN_SUPERVISOR) <= jtag_tgt_chain(PICOSOC_JTAG_CHAIN_SUPERVISOR-1);
   end generate gen_supervisor_n;
   
   -----------------------------------------------------------------------------
@@ -569,29 +563,10 @@ begin  -- architecture rtl
   -- Begin of the JTAG chain
   jtag_ini            <= (tck => jtag_tck,     trst_n => jtag_ini_pads.trst_n, tms => jtag_ini_pads.tms, tdi => jtag_ini_pads.tdi);
   jtag_tgt_chain(0)   <= (tdo => jtag_ini.tdi, tdo_en => '0');
-
-  gen_jtag_chain : for i in 1 to JTAG_CHAIN_LENGTH generate
-    jtag_ini_chain(i) <= (tck     => jtag_ini.tck,
-                          trst_n  => jtag_ini.trst_n,
-                          tms     => jtag_ini.tms,
-                          tdi     => jtag_tgt_chain(i-1).tdo);
-  end generate gen_jtag_chain;
-
-
+  jtag_ini_chain      <= jtag_chain_ini(jtag_ini, jtag_tgt_chain);
 
   -- End of the JTAG chain
-  jtag_tgt.tdo        <= jtag_tgt_chain(JTAG_CHAIN_LENGTH).tdo;
-
-  -- Or of all tdo_en 
-  jtag_tgt_tdo_en : process (jtag_tgt_chain) is
-    variable tdo_en_v : std_logic;
-  begin
-    tdo_en_v := '0';
-    for i in 0 to JTAG_CHAIN_LENGTH loop
-      tdo_en_v := tdo_en_v or jtag_tgt_chain(i).tdo;
-    end loop;
-    jtag_tgt.tdo_en <= tdo_en_v;
-  end process jtag_tgt_tdo_en;
+  jtag_tgt            <= jtag_chain_tgt(jtag_tgt_chain);
 
   assert (not (USER_CPU_DEBUG_ENABLE or SUPERVISOR_CPU_DEBUG_ENABLE) or CPU_MODEL = "WardRV_fsm")
     report "PicoSoC_top : USER_CPU_DEBUG_ENABLE and SUPERVISOR_CPU_DEBUG_ENABLE need CPU_MODEL WardRV_fsm (" & CPU_MODEL & ")"
@@ -701,8 +676,8 @@ begin  -- architecture rtl
       ,trigger_i            => hwla_trigger
       ,status_o             => hwla_status
       ,uart_tx_o            => debug_uart_tx
-      ,jtag_ini_i           => jtag_ini_chain(JTAG_CHAIN_HWLA)
-      ,jtag_tgt_o           => jtag_tgt_chain(JTAG_CHAIN_HWLA)
+      ,jtag_ini_i           => jtag_ini_chain(PICOSOC_JTAG_CHAIN_HWLA)
+      ,jtag_tgt_o           => jtag_tgt_chain(PICOSOC_JTAG_CHAIN_HWLA)
       );
   end generate gen_debug;
 
@@ -711,7 +686,7 @@ begin  -- architecture rtl
     debug_uart_tx   <= '1';  -- UART idle level
     hwla_status     <= (others => '0');
     
-    jtag_tgt_chain(JTAG_CHAIN_HWLA) <= jtag_tgt_chain(JTAG_CHAIN_HWLA-1);
+    jtag_tgt_chain(PICOSOC_JTAG_CHAIN_HWLA) <= jtag_tgt_chain(PICOSOC_JTAG_CHAIN_HWLA-1);
   end generate gen_debug_b;
 
   -----------------------------------------------------------------------------
@@ -741,8 +716,8 @@ begin  -- architecture rtl
       port map
       (clk_i                => clk
       ,arst_b_i             => arst_b_sys
-      ,jtag_ini_i           => jtag_ini_chain(JTAG_CHAIN_INJECT)
-      ,jtag_tgt_o           => jtag_tgt_chain(JTAG_CHAIN_INJECT)
+      ,jtag_ini_i           => jtag_ini_chain(PICOSOC_JTAG_CHAIN_INJECT)
+      ,jtag_tgt_o           => jtag_tgt_chain(PICOSOC_JTAG_CHAIN_INJECT)
       ,diff_i               => diff
       ,status_i             => status
       ,inject_error_o       => inject_error_jtag
@@ -755,7 +730,7 @@ begin  -- architecture rtl
     inject_error_jtag <= (others => '0');
     inject_cpu        <= (others => '0');
 
-    jtag_tgt_chain(JTAG_CHAIN_INJECT) <= jtag_tgt_chain(JTAG_CHAIN_INJECT-1);
+    jtag_tgt_chain(PICOSOC_JTAG_CHAIN_INJECT) <= jtag_tgt_chain(PICOSOC_JTAG_CHAIN_INJECT-1);
   end generate gen_debug_jtag_b;
 
   debug_uart_tx_o   <= debug_uart_tx;
