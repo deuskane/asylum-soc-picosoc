@@ -28,6 +28,9 @@
 --                               of jtag_bitbang, which drives the JTAG chain)
 -- 2026-11-23  1.2      mrosiere debug_mux_sel_i (was switch_i, the two MSBs
 --                               of the switches)
+-- 2026-12-17  1.3      mrosiere pad_sel : the code of debug_mux_sel_i is the
+--                               constant FUNC_* (was a table of literals) ;
+--                               hwla_uart_tx_i (was debug_uart_tx_i)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -94,8 +97,10 @@ end entity PicoSoC_pads;
 
 architecture rtl of PicoSoC_pads is
 
-  -- UART pads : 4 functions selected by debug_mux_sel_i (synchronized). The pads of each function are given by the constants
-  -- PAD_* and by the block "Pad multiplexer" below (one place to change).
+  -- UART pads : 4 functions selected by debug_mux_sel_i (synchronized) :
+  -- FUNC_* is the code of the function. The pads of each function are given by
+  -- the constants PAD_* and by the block "Pad multiplexer" below (one place to
+  -- change).
   -- Pads in the order of the FTDI MPSSE pins AD0 to AD3
   constant NB_FUNC                      : positive := 4;
   constant FUNC_UART                    : natural  := 0; -- 00 : user UART
@@ -159,10 +164,8 @@ begin  -- architecture rtl
     ,q_o                  => mux_sel(1)
     );
 
-  pad_sel <= FUNC_HWLA    when mux_sel = "01" else
-             FUNC_JTAG    when mux_sel = "10" else
-             FUNC_BITBANG when mux_sel = "11" else
-             FUNC_UART;
+  -- The code of debug_mux_sel_i is the number of the function (FUNC_*)
+  pad_sel <= to_integer(unsigned(mux_sel));
 
   -- Pad multiplexer : outputs, output enables and inputs of each function
   -- (with the PAD_* constants, the only place of the pad mapping)
