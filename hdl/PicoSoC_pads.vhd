@@ -65,7 +65,7 @@ entity PicoSoC_pads is
     ;uart_cts_b_o     : out   std_logic
     ;uart_rts_b_i     : in    std_logic
     -- HWLA UART (TX only)
-    ;debug_uart_tx_i  : in    std_logic
+    ;hwla_uart_tx_i   : in    std_logic
     -- JTAG chain : driven by the JTAG pads (debug_mux_sel_i 10) or by
     -- jtag_bitbang (debug_mux_sel_i 11)
     ;jtag_ini_o       : out   jtag_ini_t
@@ -171,7 +171,7 @@ begin  -- architecture rtl
   uart_rx_o               <= pad_func_in(FUNC_UART)(PAD_RX   );
   uart_cts_b_o            <= pad_func_in(FUNC_UART)(PAD_CTS_B);
 
-  pad_func_out(FUNC_HWLA) <= (PAD_TX => debug_uart_tx_i, others => '0');
+  pad_func_out(FUNC_HWLA) <= (PAD_TX => hwla_uart_tx_i , others => '0');
   pad_func_oe (FUNC_HWLA) <= (PAD_TX => '1'            , others => '0');
 
   pad_func_out(FUNC_JTAG) <= (PAD_CTS_B => jtag_tgt_i.tdo   , others => '0');

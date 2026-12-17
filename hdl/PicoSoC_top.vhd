@@ -222,7 +222,7 @@ architecture rtl of PicoSoC_top is
   signal   uart_cts_b                   : std_logic;
   signal   uart_rts_b                   : std_logic;
 
-  signal   debug_uart_tx                : std_logic;
+  signal   hwla_uart_tx                 : std_logic;
   -- Flags of the HWLA (DEBUG_ENABLE)
   -- from the LSB : arm, armed, triggered, sending
   -- read in STATUS of the injection / status TAP
@@ -480,7 +480,7 @@ begin  -- architecture rtl
     ,uart_rx_o            => uart_rx
     ,uart_cts_b_o         => uart_cts_b
     ,uart_rts_b_i         => uart_rts_b
-    ,debug_uart_tx_i      => debug_uart_tx
+    ,hwla_uart_tx_i       => hwla_uart_tx
     ,jtag_ini_o           => jtag_ini_pads
     ,jtag_tgt_i           => jtag_tgt
     ,bitbang_tx_i         => bitbang_tx
@@ -675,7 +675,7 @@ begin  -- architecture rtl
       ,probe_i              => hwla_probe
       ,trigger_i            => hwla_trigger
       ,status_o             => hwla_status
-      ,uart_tx_o            => debug_uart_tx
+      ,uart_tx_o            => hwla_uart_tx
       ,jtag_ini_i           => jtag_ini_chain(PICOSOC_JTAG_CHAIN_HWLA)
       ,jtag_tgt_o           => jtag_tgt_chain(PICOSOC_JTAG_CHAIN_HWLA)
       );
@@ -683,7 +683,7 @@ begin  -- architecture rtl
 
   gen_debug_b: if DEBUG_ENABLE = False
   generate
-    debug_uart_tx   <= '1';  -- UART idle level
+    hwla_uart_tx    <= '1';  -- UART idle level
     hwla_status     <= (others => '0');
     
     jtag_tgt_chain(PICOSOC_JTAG_CHAIN_HWLA) <= jtag_tgt_chain(PICOSOC_JTAG_CHAIN_HWLA-1);
@@ -733,6 +733,6 @@ begin  -- architecture rtl
     jtag_tgt_chain(PICOSOC_JTAG_CHAIN_INJECT) <= jtag_tgt_chain(PICOSOC_JTAG_CHAIN_INJECT-1);
   end generate gen_debug_jtag_b;
 
-  debug_uart_tx_o   <= debug_uart_tx;
+  debug_uart_tx_o   <= hwla_uart_tx;
 
 end architecture rtl;

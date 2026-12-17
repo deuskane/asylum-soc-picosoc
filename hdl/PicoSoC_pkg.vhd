@@ -289,7 +289,7 @@ component PicoSoC_pads is
     ;uart_cts_b_o     : out   std_logic
     ;uart_rts_b_i     : in    std_logic
     -- HWLA UART (TX only)
-    ;debug_uart_tx_i  : in    std_logic
+    ;hwla_uart_tx_i   : in    std_logic
     -- JTAG chain : driven by the JTAG pads (debug_mux_sel_i 10) or by
     -- jtag_bitbang (debug_mux_sel_i 11)
     ;jtag_ini_o       : out   jtag_ini_t
