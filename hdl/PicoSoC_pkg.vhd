@@ -161,11 +161,14 @@ package PicoSoC_pkg is
   end record PicoSoC_supervisor_debug_t;
 
   -----------------------------------------------------------------------------
-  -- Polarity of an input of PicoSoC_top (generics *_POLARITY) : x seen
-  -- active high ("low" : inverted, "high" : unchanged)
+  -- Polarity of an input of PicoSoC_top (generics *_POLARITY) : x seen ...
+  -- ... active high ("low"  : inverted, "high" : unchanged)
+  -- ... active low  ("high" : inverted, "low"  : unchanged)
   -----------------------------------------------------------------------------
   function active_high (x : std_logic       ; polarity : string) return std_logic;
   function active_high (x : std_logic_vector; polarity : string) return std_logic_vector;
+  function active_low  (x : std_logic       ; polarity : string) return std_logic;
+  function active_low  (x : std_logic_vector; polarity : string) return std_logic_vector;
   
   -----------------------------------------------------------------------------
   -- Component
@@ -185,12 +188,12 @@ component PicoSoC_clkrst is
     ;clk_o                   : out std_logic
 
     -- Resets, active low, released on clk_o
-    ;arst_b_supervisor_o     : out std_logic -- Supervisor domain, debug units
+    ;arst_b_sys_o            : out std_logic -- System Reset (debug units)
     ;supervisor_ndmreset_i   : in  std_logic -- ndmreset of the debugger of the supervisor CPU
     ;arst_b_supervisor_soc_o : out std_logic -- Supervisor SoC
     ;arst_b_user_i           : in  std_logic -- Reset of the user SoC by the supervisor
     ;user_ndmreset_i         : in  std_logic -- ndmreset of the debugger of a user CPU
-    ;arst_b_user_o           : out std_logic -- User SoC
+    ;arst_b_user_soc_o       : out std_logic -- User SoC
     );
 end component PicoSoC_clkrst;
 
@@ -422,20 +425,26 @@ component PicoSoC_top is
     ;SUPERVISOR_RAM_DEPTH        : natural  := 128         -- Up to 128 bytes
     );
   port
-    (clk_i            : in  std_logic
-    ;arst_i           : in  std_logic
+    (clk_i            : in    std_logic
+    ;arst_i           : in    std_logic
 
-    ;switch_i         : in  std_logic_vector(USER_NB_SWITCH-1 downto 0)
-    ;led0_o           : out std_logic_vector(USER_NB_LED0  -1 downto 0)
-    ;led1_o           : out std_logic_vector(USER_NB_LED1  -1 downto 0)    
-    ;led_diff_o       : out std_logic_vector(             3-1 downto 0)
-    ;it_user_i        : in  std_logic
+    ;switch_i         : in    std_logic_vector(USER_NB_SWITCH-1 downto 0)
+    ;led0_o           : out   std_logic_vector(USER_NB_LED0  -1 downto 0)
+    ;led1_o           : out   std_logic_vector(USER_NB_LED1  -1 downto 0)    
+    ;led_diff_o       : out   std_logic_vector(             3-1 downto 0)
+    ;it_user_i        : in    std_logic
 
-    -- Function of the UART pads (asynchronous) : 00 user UART, 01 HWLA
-    -- UART, 10 JTAG, 11 JTAG over the UART
-    ;debug_mux_sel_i  : in  std_logic_vector(             2-1 downto 0)
+    -- Debug Interface
+    -- Function of the UART pads (asynchronous) : 
+    --   00 User UART
+    --   01 HWLA UART
+    --   10 JTAG
+    --   11 JTAG over the UART
+    ;debug_mux_sel_i  : in    std_logic_vector(             2-1 downto 0)
+    ;debug_uart_tx_o  : out   std_logic -- Captures of the HWLA, UART HWLA_BAUD_RATE 8N1 (DEBUG_ENABLE, HWLA_LINK "uart"), else 1
 
-    -- UART Interface, shared with the HWLA UART and JTAG (debug_mux_sel_i) :
+    -- UART Interface
+    -- Shared with the HWLA UART and JTAG (debug_mux_sel_i)
     -- UART / JTAG pins of an FTDI MPSSE cable (FT232H, FT2232H)
     ;uart_rx_i        : in    std_logic -- RX   / TCK (FTDI AD0 : TXD  / TCK)
     ;uart_tx_io       : inout std_logic -- TX   / TDI (FTDI AD1 : RXD  / TDI)
@@ -447,19 +456,16 @@ component PicoSoC_top is
     ;spi_cs_b_io      : inout std_logic
     ;spi_io_io        : inout std_logic_vector(USER_SPI_NB_IO-1 downto 0)
 
-    -- I2C Interface (open drain : external pull-ups)
+    -- I2C Interface
+    -- (open drain : external pull-ups)
     ;i2c_scl_io       : inout std_logic
     ;i2c_sda_io       : inout std_logic
 
     -- PWM Interface
-    ;pwm_o            : out std_logic
+    ;pwm_o            : out   std_logic
      
     -- Error Injection Interface
-    ;inject_error_i   : in  std_logic_vector(             3-1 downto 0)
-
-    -- Debug Interface
-    ;debug_uart_tx_o  : out std_logic -- Captures of the HWLA, UART HWLA_BAUD_RATE 8N1 (DEBUG_ENABLE, HWLA_LINK "uart"), else 1
-     
+    ;inject_error_i   : in    std_logic_vector(             3-1 downto 0)
     );
 end component PicoSoC_top;
 
@@ -654,5 +660,25 @@ package body PicoSoC_pkg is
       return x;
     end if;
   end function active_high;
+
+  function active_low (x : std_logic; polarity : string) return std_logic is
+  begin
+    if polarity = "high"
+    then
+      return not x;
+    else
+      return x;
+    end if;
+  end function active_low;
+
+  function active_low (x : std_logic_vector; polarity : string) return std_logic_vector is
+  begin
+    if polarity = "high"
+    then
+      return not x;
+    else
+      return x;
+    end if;
+  end function active_low;
 
 end package body PicoSoC_pkg;
