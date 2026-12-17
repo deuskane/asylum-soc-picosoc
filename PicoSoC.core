@@ -759,7 +759,7 @@ filesets:
     file_type    : vhdlSource
     logical_name : asylum
     depend       :
-      - ">=asylum:utils:pkg:1.11.0" # vote of sbi_pkg
+      - ">=asylum:utils:pkg:1.13.0" # active_high, active_low of logic_pkg
       - ">=asylum:target:techmap:1.0.0"
       - ">=asylum:component:clock_divider:1.0.0"
       - ">=asylum:component:GPIO:1.0.0"

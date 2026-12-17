@@ -37,6 +37,7 @@ library ieee;
 use     ieee.std_logic_1164.all;
 library asylum;
 use     asylum.PicoSoC_pkg.all;
+use     asylum.logic_pkg.all;
 use     asylum.techmap_pkg.all;
 use     asylum.clock_divider_pkg.all;
 
