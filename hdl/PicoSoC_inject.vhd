@@ -94,7 +94,7 @@ begin  -- architecture rtl
                ,1 => diff_rise(0) or diff_rise(1)
                ,2 => diff_rise(1) or diff_rise(2));
 
-  clear <= detected or (jtag_r and not jtag_i);
+  clear     <= detected or (jtag_r and not jtag_i);
 
   process (clk_i, arst_b_i) is
   begin

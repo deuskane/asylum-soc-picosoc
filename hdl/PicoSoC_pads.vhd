@@ -28,6 +28,9 @@
 --                               of jtag_bitbang, which drives the JTAG chain)
 -- 2026-11-23  1.2      mrosiere debug_mux_sel_i (was switch_i, the two MSBs
 --                               of the switches)
+-- 2026-12-17  1.3      mrosiere pad_sel : the code of debug_mux_sel_i is the
+--                               constant FUNC_* (was a table of literals) ;
+--                               hwla_uart_tx_i (was debug_uart_tx_i)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -65,7 +68,7 @@ entity PicoSoC_pads is
     ;uart_cts_b_o     : out   std_logic
     ;uart_rts_b_i     : in    std_logic
     -- HWLA UART (TX only)
-    ;debug_uart_tx_i  : in    std_logic
+    ;hwla_uart_tx_i   : in    std_logic
     -- JTAG chain : driven by the JTAG pads (debug_mux_sel_i 10) or by
     -- jtag_bitbang (debug_mux_sel_i 11)
     ;jtag_ini_o       : out   jtag_ini_t
@@ -94,8 +97,10 @@ end entity PicoSoC_pads;
 
 architecture rtl of PicoSoC_pads is
 
-  -- UART pads : 4 functions selected by debug_mux_sel_i (synchronized). The pads of each function are given by the constants
-  -- PAD_* and by the block "Pad multiplexer" below (one place to change).
+  -- UART pads : 4 functions selected by debug_mux_sel_i (synchronized) :
+  -- FUNC_* is the code of the function. The pads of each function are given by
+  -- the constants PAD_* and by the block "Pad multiplexer" below (one place to
+  -- change).
   -- Pads in the order of the FTDI MPSSE pins AD0 to AD3
   constant NB_FUNC                      : positive := 4;
   constant FUNC_UART                    : natural  := 0; -- 00 : user UART
@@ -159,27 +164,25 @@ begin  -- architecture rtl
     ,q_o                  => mux_sel(1)
     );
 
-  pad_sel <= FUNC_HWLA    when mux_sel = "01" else
-             FUNC_JTAG    when mux_sel = "10" else
-             FUNC_BITBANG when mux_sel = "11" else
-             FUNC_UART;
+  -- The code of debug_mux_sel_i is the number of the function (FUNC_*)
+  pad_sel <= to_integer(unsigned(mux_sel));
 
   -- Pad multiplexer : outputs, output enables and inputs of each function
   -- (with the PAD_* constants, the only place of the pad mapping)
-  pad_func_out(FUNC_UART) <= (PAD_TX => uart_tx_i, PAD_RTS_B => uart_rts_b_i, others => '0');
-  pad_func_oe (FUNC_UART) <= (PAD_TX => '1'      , PAD_RTS_B => '1'         , others => '0');
-  uart_rx_o               <= pad_func_in(FUNC_UART)(PAD_RX   );
-  uart_cts_b_o            <= pad_func_in(FUNC_UART)(PAD_CTS_B);
+  pad_func_out(FUNC_UART)    <= (PAD_TX => uart_tx_i, PAD_RTS_B => uart_rts_b_i, others => '0');
+  pad_func_oe (FUNC_UART)    <= (PAD_TX => '1'      , PAD_RTS_B => '1'         , others => '0');
+  uart_rx_o                  <= pad_func_in(FUNC_UART)(PAD_RX   );
+  uart_cts_b_o               <= pad_func_in(FUNC_UART)(PAD_CTS_B);
 
-  pad_func_out(FUNC_HWLA) <= (PAD_TX => debug_uart_tx_i, others => '0');
-  pad_func_oe (FUNC_HWLA) <= (PAD_TX => '1'            , others => '0');
+  pad_func_out(FUNC_HWLA)    <= (PAD_TX => hwla_uart_tx_i , others => '0');
+  pad_func_oe (FUNC_HWLA)    <= (PAD_TX => '1'            , others => '0');
 
-  pad_func_out(FUNC_JTAG) <= (PAD_CTS_B => jtag_tgt_i.tdo   , others => '0');
-  pad_func_oe (FUNC_JTAG) <= (PAD_CTS_B => jtag_tgt_i.tdo_en, others => '0');
-  pad_jtag_ini            <= (tck    => pad_func_in(FUNC_JTAG)(PAD_RX   )
-                             ,tdi    => pad_func_in(FUNC_JTAG)(PAD_TX   )
-                             ,tms    => pad_func_in(FUNC_JTAG)(PAD_RTS_B)
-                             ,trst_n => '1');                         -- No TRST* pad
+  pad_func_out(FUNC_JTAG)    <= (PAD_CTS_B => jtag_tgt_i.tdo   , others => '0');
+  pad_func_oe (FUNC_JTAG)    <= (PAD_CTS_B => jtag_tgt_i.tdo_en, others => '0');
+  pad_jtag_ini               <= (tck    => pad_func_in(FUNC_JTAG)(PAD_RX   )
+                                ,tdi    => pad_func_in(FUNC_JTAG)(PAD_TX   )
+                                ,tms    => pad_func_in(FUNC_JTAG)(PAD_RTS_B)
+                                ,trst_n => '1');                         -- No TRST* pad
 
   pad_func_out(FUNC_BITBANG) <= (PAD_TX => bitbang_tx_i, others => '0');
   pad_func_oe (FUNC_BITBANG) <= (PAD_TX => '1'         , others => '0');

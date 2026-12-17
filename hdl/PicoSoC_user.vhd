@@ -50,6 +50,8 @@
 -- 2026-12-08  3.20     mrosiere UART_DEPTH_* and SPI_DEPTH_* : positive,
 --                               default 1 (FIFO depth 0 removed from the
 --                               UART, SPI and I2C IPs)
+-- 2026-12-17  3.21     mrosiere JTAG chain with jtag_chain_ini and
+--                               jtag_chain_tgt of jtag_pkg
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -303,11 +305,10 @@ architecture rtl of PicoSoC_user is
   type     diff_vector_t              is array (natural range <>) of std_logic_vector(3-1 downto 0);
   signal   cpu_diff                   : diff_vector_t(NB_CPU-1 downto 0); -- diff of each CPU cluster
 
-  -- JTAG chain of the clusters : jtag_chain(i) = TDO before cluster i, with
-  -- the OR of the TDO enables (a CPU without debug unit is a wire, never
-  -- drives TDO)
-  type     jtag_tgts_t                is array (natural range <>) of jtag_tgt_t;
-  signal   jtag_chain                 : jtag_tgts_t(0 to NB_CPU);
+  -- JTAG chain of the clusters : stage 0 = TDI, stage i+1 = cluster i (a CPU
+  -- without debug unit is a wire, never drives TDO)
+  signal   jtag_ini_chain             : jtag_inis_t(0 to NB_CPU);
+  signal   jtag_tgt_chain             : jtag_tgts_t(0 to NB_CPU);
   signal   cpu_ndmreset               : std_logic_vector(NB_CPU-1 downto 0);
 begin  -- architecture rtl
 
@@ -333,9 +334,10 @@ begin  -- architecture rtl
   -----------------------------------------------------------------------------
   -- JTAG chain of the clusters, ndmreset of any debug unit
   -----------------------------------------------------------------------------
-  jtag_chain(0) <= (tdo => jtag_ini_i.tdi, tdo_en => '0');
-  jtag_tgt_o    <= jtag_chain(NB_CPU);
-  ndmreset_o    <= reduce_or(cpu_ndmreset);
+  jtag_tgt_chain(0) <= (tdo => jtag_ini_i.tdi, tdo_en => '0');
+  jtag_ini_chain    <= jtag_chain_ini(jtag_ini_i, jtag_tgt_chain);
+  jtag_tgt_o        <= jtag_chain_tgt(jtag_tgt_chain);
+  ndmreset_o        <= reduce_or(cpu_ndmreset);
 
   -----------------------------------------------------------------------------
   -- CPU with Safety Logic
@@ -365,10 +367,6 @@ begin  -- architecture rtl
 
   -- Interruption Vector
   signal   gic_it_vector              : std_logic_vector(GIC_WIDTH-1 downto 0);
-
-  -- JTAG of the cluster
-  signal   cpu_jtag_ini               : jtag_ini_t;
-  signal   cpu_jtag_tgt               : jtag_tgt_t;
 
   begin
 
@@ -416,14 +414,10 @@ begin  -- architecture rtl
       ,inject_cpu_i         => inject_cpu_i
       ,diff_o               => cpu_diff(i)
       ,dbg_arst_b_i         => dbg_arst_b_i
-      ,jtag_ini_i           => cpu_jtag_ini
-      ,jtag_tgt_o           => cpu_jtag_tgt
+      ,jtag_ini_i           => jtag_ini_chain(i+1)
+      ,jtag_tgt_o           => jtag_tgt_chain(i+1)
       ,ndmreset_o           => cpu_ndmreset(i)
       );
-
-    -- JTAG chain : TDI from the previous cluster
-    cpu_jtag_ini      <= (tck => jtag_ini_i.tck, trst_n => jtag_ini_i.trst_n, tms => jtag_ini_i.tms, tdi => jtag_chain(i).tdo);
-    jtag_chain(i+1)   <= (tdo => cpu_jtag_tgt.tdo, tdo_en => cpu_jtag_tgt.tdo_en or jtag_chain(i).tdo_en);
 
     icn1_sbi_inim(0)    <= cpu_sbi_ini;
     cpu_sbi_tgt         <= icn1_sbi_tgtm(0);

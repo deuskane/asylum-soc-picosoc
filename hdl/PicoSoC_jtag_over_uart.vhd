@@ -23,7 +23,7 @@
 --                which ignore it (no TRST*) ; the LED of OpenOCD (blink) is
 --                not used (no free LED)
 --              * one clock (clk_i) and one reset : PicoSoC_top gives the
---                supervisor domain, so that a reset of the user SoC keeps
+--                system reset (arst_b_sys), so that a reset of the user SoC keeps
 --                the link. TCK is a register of clk_i : a clock derived from
 --                data for the TAPs (see the README for the constraints)
 -------------------------------------------------------------------------------

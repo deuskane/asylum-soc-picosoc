@@ -92,6 +92,10 @@
 -- 2026-12-08  2.31     mrosiere USER_UART_DEPTH_* and USER_SPI_DEPTH_* :
 --                               positive, default 1 (FIFO depth 0 removed
 --                               from the UART, SPI and I2C IPs)
+-- 2026-12-17  2.32     mrosiere JTAG chain with jtag_chain_ini and
+--                               jtag_chain_tgt of jtag_pkg (stages
+--                               PICOSOC_JTAG_CHAIN_*) ; resets renamed
+--                               (arst_b_sys, arst_b_user_soc)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -153,20 +157,26 @@ entity PicoSoC_top is
     ;SUPERVISOR_RAM_DEPTH        : natural  := 128         -- Up to 128 bytes
     );
   port
-    (clk_i            : in  std_logic
-    ;arst_i           : in  std_logic
+    (clk_i            : in    std_logic
+    ;arst_i           : in    std_logic
 
-    ;switch_i         : in  std_logic_vector(USER_NB_SWITCH-1 downto 0)
-    ;led0_o           : out std_logic_vector(USER_NB_LED0  -1 downto 0)
-    ;led1_o           : out std_logic_vector(USER_NB_LED1  -1 downto 0)    
-    ;led_diff_o       : out std_logic_vector(             3-1 downto 0)
-    ;it_user_i        : in  std_logic
+    ;switch_i         : in    std_logic_vector(USER_NB_SWITCH-1 downto 0)
+    ;led0_o           : out   std_logic_vector(USER_NB_LED0  -1 downto 0)
+    ;led1_o           : out   std_logic_vector(USER_NB_LED1  -1 downto 0)    
+    ;led_diff_o       : out   std_logic_vector(             3-1 downto 0)
+    ;it_user_i        : in    std_logic
 
-    -- Function of the UART pads (asynchronous) : 00 user UART, 01 HWLA
-    -- UART, 10 JTAG, 11 JTAG over the UART
-    ;debug_mux_sel_i  : in  std_logic_vector(             2-1 downto 0)
+    -- Debug Interface
+    -- Function of the UART pads (asynchronous) : 
+    --   00 User UART
+    --   01 HWLA UART
+    --   10 JTAG
+    --   11 JTAG over the UART
+    ;debug_mux_sel_i  : in    std_logic_vector(             2-1 downto 0)
+    ;debug_uart_tx_o  : out   std_logic -- Captures of the HWLA, UART HWLA_BAUD_RATE 8N1 (DEBUG_ENABLE, HWLA_LINK "uart"), else 1
 
-    -- UART Interface, shared with the HWLA UART and JTAG (debug_mux_sel_i) :
+    -- UART Interface
+    -- Shared with the HWLA UART and JTAG (debug_mux_sel_i)
     -- UART / JTAG pins of an FTDI MPSSE cable (FT232H, FT2232H)
     ;uart_rx_i        : in    std_logic -- RX   / TCK (FTDI AD0 : TXD  / TCK)
     ;uart_tx_io       : inout std_logic -- TX   / TDI (FTDI AD1 : RXD  / TDI)
@@ -178,19 +188,16 @@ entity PicoSoC_top is
     ;spi_cs_b_io      : inout std_logic
     ;spi_io_io        : inout std_logic_vector(USER_SPI_NB_IO-1 downto 0)
 
-    -- I2C Interface (open drain : external pull-ups)
+    -- I2C Interface
+    -- (open drain : external pull-ups)
     ;i2c_scl_io       : inout std_logic
     ;i2c_sda_io       : inout std_logic
 
     -- PWM Interface
-    ;pwm_o            : out std_logic
+    ;pwm_o            : out   std_logic
      
     -- Error Injection Interface
-    ;inject_error_i   : in  std_logic_vector(             3-1 downto 0)
-
-    -- Debug Interface
-    ;debug_uart_tx_o  : out std_logic -- Captures of the HWLA, UART HWLA_BAUD_RATE 8N1 (DEBUG_ENABLE, HWLA_LINK "uart"), else 1
-     
+    ;inject_error_i   : in    std_logic_vector(             3-1 downto 0)
     );
 end PicoSoC_top;
   
@@ -204,9 +211,9 @@ architecture rtl of PicoSoC_top is
   signal   led1_user                    : std_logic_vector(USER_NB_LED1     -1 downto 0);
   signal   led_supervisor               : std_logic_vector(SUPERVISOR_NB_LED-1 downto 0);
            
-  signal   arst_b_supervisor            : std_logic;
+  signal   arst_b_sys                   : std_logic;
   signal   arst_b_user                  : std_logic_vector(1-1 downto 0);
-  signal   arst_b_user_sync             : std_logic;
+  signal   arst_b_user_soc              : std_logic;
   signal   arst_b_supervisor_soc        : std_logic;
            
   signal   diff                         : std_logic_vector(3-1 downto 0);
@@ -219,45 +226,45 @@ architecture rtl of PicoSoC_top is
   signal   uart_cts_b                   : std_logic;
   signal   uart_rts_b                   : std_logic;
 
-  signal   debug_uart_tx                : std_logic;
-  -- Flags of the HWLA (DEBUG_ENABLE), from the LSB : arm, armed, triggered,
-  -- sending ; read in STATUS of the injection / status TAP
+  signal   hwla_uart_tx                 : std_logic;
+  -- Flags of the HWLA (DEBUG_ENABLE)
+  -- from the LSB : arm, armed, triggered, sending
+  -- read in STATUS of the injection / status TAP
   signal   hwla_status                  : std_logic_vector(4-1 downto 0);
 
-  -- JTAG chain : TDI -> user SoC (TAP of the CPU of each cluster) ->
-  -- supervisor SoC (TAP of its CPU) -> HWLA (TAP of jtag_axis) ->
-  -- injection / status TAP -> TDO.
-  -- jtag_chain(i) : TDO after the stage i (stage 0 : TDI of the pads) and the
-  -- OR of the TDO enables so far. A CPU without debug unit and an absent
-  -- stage are wires
-  -- jtag_ini_pads : JTAG pins of the selected mode (JTAG pads or
-  -- jtag_bitbang) ; jtag_ini : the same with TCK resynchronized on clk, seen
-  -- by every TAP of the chain
-  type     jtag_tgts_t                  is array (natural range <>) of jtag_tgt_t;
+  -- JTAG chain : 
+  --      TDI 
+  --   -> Debug User SoC       (TAP of the CPU of each cluster) 
+  --   -> Debug Supervisor SoC (TAP of its CPU)
+  --   -> HWLA                 (TAP of jtag_axis)
+  --   -> Injection / Status TAP
+  --   -> TDO.
+  -- jtag_ini_pads : JTAG pins of the selected mode (JTAG pads or jtag_bitbang)
+  -- jtag_ini      : the same with TCK resynchronized on clk, seen by every TAP of the chain
+
   signal   jtag_ini_pads                : jtag_ini_t;
+  signal   bitbang_jtag_ini             : jtag_ini_t;
+
   signal   jtag_tck                     : std_logic;
   signal   jtag_ini                     : jtag_ini_t;
-  signal   jtag_chain                   : jtag_tgts_t(0 to 4);
+  signal   jtag_ini_chain               : jtag_inis_t(0 to PICOSOC_JTAG_CHAIN_LENGTH);
+  signal   jtag_tgt_chain               : jtag_tgts_t(0 to PICOSOC_JTAG_CHAIN_LENGTH);
   signal   jtag_tgt                     : jtag_tgt_t;
-  signal   user_jtag_ini                : jtag_ini_t;
-  signal   user_jtag_tgt                : jtag_tgt_t;
-  signal   supervisor_jtag_ini          : jtag_ini_t;
-  signal   supervisor_jtag_tgt          : jtag_tgt_t;
 
-  -- ndmreset of the CPU debug units : reset of the SoC of the CPU, not of the
-  -- debug unit
+  -- ndmreset of the CPU debug units : 
+  -- reset of the SoC of the CPU, not of the debug unit
   signal   user_ndmreset                : std_logic;
   signal   supervisor_ndmreset          : std_logic;
 
-  -- JTAG over the UART pads (debug_mux_sel_i 11) : UART of jtag_bitbang, its JTAG
-  -- pins (to the chain through PicoSoC_pads). Only with a TAP in the chain
+  -- JTAG over the UART pads
+  -- UART of jtag_bitbang, its JTAG pins (to the chain through PicoSoC_pads)
+  -- Only with a TAP in the chain
   constant BITBANG_ENABLE               : boolean := DEBUG_ENABLE or USER_CPU_DEBUG_ENABLE or SUPERVISOR_CPU_DEBUG_ENABLE;
   signal   bitbang_rx                   : std_logic;
   signal   bitbang_tx                   : std_logic;
-  signal   bitbang_jtag_ini             : jtag_ini_t;
 
-  -- Error injection : push buttons (active high) or JTAG (synchronized on clk),
-  -- trapped in PicoSoC_inject
+  -- Error injection
+  -- push buttons (active high) or JTAG (synchronized on clk), trapped in PicoSoC_inject
   signal   inject_error_button          : std_logic_vector(3-1 downto 0);
   signal   inject_error_jtag            : std_logic_vector(3-1 downto 0);
   signal   inject_cpu                   : std_logic_vector(12-1 downto 0); -- Inside the CPUs (4*i+k : copy i, bit k) : a level per request (TAP)
@@ -287,10 +294,11 @@ begin  -- architecture rtl
   -----------------------------------------------------------------------------
   -- Clock and resets, in PicoSoC_clkrst
   -- * clk : clk_i divided by FSYS/FSYS_INT
-  -- * arst_b_supervisor : arst_i resynchronized, power-on reset of the
-  --   supervisor domain (board modules, debug units of the CPUs)
-  -- * arst_b_supervisor_soc : supervisor SoC (and ndmreset of its debugger)
-  -- * arst_b_user_sync : user SoC (reset by the supervisor, or by ndmreset
+  -- * arst_b_sys : system reset (power-on), arst_i resynchronized : board
+  --   modules, debug units of the CPUs
+  -- * arst_b_supervisor_soc : supervisor SoC (reset by arst_b_sys, or by
+  --   ndmreset of its debugger), resynchronized on clk
+  -- * arst_b_user_soc : user SoC (reset by the supervisor, or by ndmreset
   --   of its debugger), resynchronized on clk
   -----------------------------------------------------------------------------
   ins_clkrst : PicoSoC_clkrst
@@ -303,12 +311,12 @@ begin  -- architecture rtl
     (clk_i                   => clk_i
     ,arst_i                  => arst_i
     ,clk_o                   => clk
-    ,arst_b_supervisor_o     => arst_b_supervisor
+    ,arst_b_sys_o            => arst_b_sys
     ,supervisor_ndmreset_i   => supervisor_ndmreset
     ,arst_b_supervisor_soc_o => arst_b_supervisor_soc
     ,arst_b_user_i           => arst_b_user(0)
     ,user_ndmreset_i         => user_ndmreset
-    ,arst_b_user_o           => arst_b_user_sync
+    ,arst_b_user_soc_o       => arst_b_user_soc
     );
 
   -----------------------------------------------------------------------------
@@ -348,38 +356,38 @@ begin  -- architecture rtl
     ,IDCODE_VALUE           => PICOSOC_JTAG_IDCODE_USER_CPU
     )
   port map
-    (clk_i                => clk
-    ,arst_b_i             => arst_b_user_sync
-    ,switch_i             => switch_i
-    ,led0_o               => led0_user
-    ,led1_o               => led1_user
-    ,uart_tx_o            => uart_tx
-    ,uart_rx_i            => uart_rx
-    ,uart_cts_b_i         => uart_cts_b
-    ,uart_rts_b_o         => uart_rts_b
-    ,it_i                 => it_user
-    ,diff_o               => diff
-    ,inject_error_i       => inject_error
-    ,inject_cpu_i         => inject_cpu
-    ,debug_o              => debug_user
-    ,spi_sclk_o           => spi_sclk_o 
-    ,spi_sclk_oe_o        => spi_sclk_oe_o
-    ,spi_cs_b_o           => spi_cs_b_o 
-    ,spi_cs_b_oe_o        => spi_cs_b_oe_o
-    ,spi_io_i             => spi_io_i_user
-    ,spi_io_o             => spi_io_o_user
-    ,spi_io_oe_o          => spi_io_oe_o_user
-    ,i2c_scl_i            => i2c_scl_i
-    ,i2c_scl_o            => i2c_scl_o
-    ,i2c_scl_oe_o         => i2c_scl_oe_o
-    ,i2c_sda_i            => i2c_sda_i
-    ,i2c_sda_o            => i2c_sda_o
-    ,i2c_sda_oe_o         => i2c_sda_oe_o
-    ,pwm_o                => pwm
-    ,dbg_arst_b_i         => arst_b_supervisor
-    ,jtag_ini_i           => user_jtag_ini
-    ,jtag_tgt_o           => user_jtag_tgt
-    ,ndmreset_o           => user_ndmreset
+    (clk_i                  => clk
+    ,arst_b_i               => arst_b_user_soc
+    ,switch_i               => switch_i
+    ,led0_o                 => led0_user
+    ,led1_o                 => led1_user
+    ,uart_tx_o              => uart_tx
+    ,uart_rx_i              => uart_rx
+    ,uart_cts_b_i           => uart_cts_b
+    ,uart_rts_b_o           => uart_rts_b
+    ,it_i                   => it_user
+    ,diff_o                 => diff
+    ,inject_error_i         => inject_error
+    ,inject_cpu_i           => inject_cpu
+    ,debug_o                => debug_user
+    ,spi_sclk_o             => spi_sclk_o 
+    ,spi_sclk_oe_o          => spi_sclk_oe_o
+    ,spi_cs_b_o             => spi_cs_b_o 
+    ,spi_cs_b_oe_o          => spi_cs_b_oe_o
+    ,spi_io_i               => spi_io_i_user
+    ,spi_io_o               => spi_io_o_user
+    ,spi_io_oe_o            => spi_io_oe_o_user
+    ,i2c_scl_i              => i2c_scl_i
+    ,i2c_scl_o              => i2c_scl_o
+    ,i2c_scl_oe_o           => i2c_scl_oe_o
+    ,i2c_sda_i              => i2c_sda_i
+    ,i2c_sda_o              => i2c_sda_o
+    ,i2c_sda_oe_o           => i2c_sda_oe_o
+    ,pwm_o                  => pwm
+    ,dbg_arst_b_i           => arst_b_sys
+    ,jtag_ini_i             => jtag_ini_chain(PICOSOC_JTAG_CHAIN_USER)
+    ,jtag_tgt_o             => jtag_tgt_chain(PICOSOC_JTAG_CHAIN_USER)
+    ,ndmreset_o             => user_ndmreset
     );
 
   pwm_o        <= pwm;
@@ -408,9 +416,9 @@ begin  -- architecture rtl
       ,led1_o               => led_supervisor
       ,diff_i               => diff 
       ,debug_o              => debug_supervisor
-      ,dbg_arst_b_i         => arst_b_supervisor
-      ,jtag_ini_i           => supervisor_jtag_ini
-      ,jtag_tgt_o           => supervisor_jtag_tgt
+      ,dbg_arst_b_i         => arst_b_sys
+      ,jtag_ini_i           => jtag_ini_chain(PICOSOC_JTAG_CHAIN_SUPERVISOR)
+      ,jtag_tgt_o           => jtag_tgt_chain(PICOSOC_JTAG_CHAIN_SUPERVISOR)
       ,ndmreset_o           => supervisor_ndmreset
        );
 
@@ -418,11 +426,12 @@ begin  -- architecture rtl
 
   gen_supervisor_n: if SUPERVISOR = False
   generate
-    arst_b_user(0)      <= arst_b_supervisor;
+    arst_b_user(0)      <= arst_b_sys;
     led_supervisor      <= diff;
     debug_supervisor    <= (others => '0');
-    supervisor_jtag_tgt <= (tdo => supervisor_jtag_ini.tdi, tdo_en => '0');
     supervisor_ndmreset <= '0';
+
+    jtag_tgt_chain(PICOSOC_JTAG_CHAIN_SUPERVISOR) <= jtag_tgt_chain(PICOSOC_JTAG_CHAIN_SUPERVISOR-1);
   end generate gen_supervisor_n;
   
   -----------------------------------------------------------------------------
@@ -437,14 +446,14 @@ begin  -- architecture rtl
   -- Push buttons (polarity USER_FAULT_POLARITY, resynchronized) or JTAG set
   -- the trap of a copy, even for one cycle ; the trap stays until a
   -- difference flag of the copy rises (or a 1 -> 0 of the TAP request).
-  -- Power-on reset : a reset of the user SoC does not clear a trap
+  -- System reset (arst_b_sys) : a reset of the user SoC does not clear a trap
   -----------------------------------------------------------------------------
   inject_error_button <= active_high(inject_error_i, USER_FAULT_POLARITY);
 
   ins_inject : PicoSoC_inject
     port map
     (clk_i                => clk
-    ,arst_b_i             => arst_b_supervisor
+    ,arst_b_i             => arst_b_sys
     ,button_i             => inject_error_button
     ,jtag_i               => inject_error_jtag
     ,diff_i               => diff
@@ -461,7 +470,7 @@ begin  -- architecture rtl
     )
     port map
     (clk_i                => clk
-    ,arst_b_i             => arst_b_supervisor
+    ,arst_b_i             => arst_b_sys
     ,debug_mux_sel_i      => debug_mux_sel_i
     ,uart_rx_i            => uart_rx_i
     ,uart_tx_io           => uart_tx_io
@@ -476,7 +485,7 @@ begin  -- architecture rtl
     ,uart_rx_o            => uart_rx
     ,uart_cts_b_o         => uart_cts_b
     ,uart_rts_b_i         => uart_rts_b
-    ,debug_uart_tx_i      => debug_uart_tx
+    ,hwla_uart_tx_i       => hwla_uart_tx
     ,jtag_ini_o           => jtag_ini_pads
     ,jtag_tgt_i           => jtag_tgt
     ,bitbang_tx_i         => bitbang_tx
@@ -501,8 +510,7 @@ begin  -- architecture rtl
   -- JTAG over the UART pads (debug_mux_sel_i 11), in PicoSoC_jtag_over_uart :
   -- jtag_bitbang behind a UART (JTAG_BAUD_RATE), OpenOCD remote_bitbang. Its
   -- JTAG pins drive the JTAG chain in place of the JTAG pads (PicoSoC_pads).
-  -- Clock and reset of the supervisor : a reset of the user SoC keeps the
-  -- link.
+  -- System reset (arst_b_sys) : a reset of the user SoC keeps the link.
   -- Only with a TAP in the chain : else the TX pad stays idle (1) and the
   -- chain sees TCK 0, TMS 1
   -----------------------------------------------------------------------------
@@ -515,7 +523,7 @@ begin  -- architecture rtl
       )
       port map
       (clk_i                => clk
-      ,arst_b_i             => arst_b_supervisor
+      ,arst_b_i             => arst_b_sys
       ,uart_rx_i            => bitbang_rx
       ,uart_tx_o            => bitbang_tx
       ,jtag_ini_o           => bitbang_jtag_ini
@@ -525,22 +533,20 @@ begin  -- architecture rtl
 
   gen_bitbang_b: if not BITBANG_ENABLE
   generate
-    bitbang_tx       <= '1';                                              -- UART idle level
-    bitbang_jtag_ini <= (tck => '0', tms => '1', tdi => '1', trst_n => '1'); -- No TAP to drive
+    bitbang_tx       <= '1';           -- UART idle level
+    bitbang_jtag_ini <= JTAG_INI_NULL; -- No TAP to drive
   end generate gen_bitbang_b;
 
   -----------------------------------------------------------------------------
   -- JTAG chain
-  -- TDI -> user SoC -> supervisor SoC -> HWLA -> injection / status TAP ->
-  -- TDO. The
-  -- TAPs share TCK and TMS (they are in the same state) : TDO from the last
+  -- The TAPs share TCK and TMS (they are in the same state) : TDO from the last
   -- stage, its enable is the OR of the enables of the stages. The CPU debug
   -- units are in cpu_wrapper (USER_CPU_DEBUG_ENABLE,
-  -- SUPERVISOR_CPU_DEBUG_ENABLE) : power-on reset arst_b_supervisor (a reset
+  -- SUPERVISOR_CPU_DEBUG_ENABLE) : power-on reset arst_b_sys (a reset
   -- of the SoC of the CPU does not reset its debug unit)
   -- TCK : ONE synchronizer for the whole chain, after the pad multiplexer
   -- (both modes : the TCK pad in mode 10, the TCK register of jtag_bitbang
-  -- in mode 11), sync2dffrn on clk reset by arst_b_supervisor. No TAP is
+  -- in mode 11), sync2dffrn on clk reset by arst_b_sys. No TAP is
   -- clocked by the TCK pin : every TAP (user CPUs in cpu_safety, supervisor
   -- CPU, injection / status TAP) sees the same TCK, 2 to 3 clk cycles after
   -- the pad, so they all move on the same clk edge. A bounce on an edge of
@@ -553,22 +559,18 @@ begin  -- architecture rtl
   ins_jtag_tck_sync : sync2dffrn
     port map
     (clk_i                => clk
-    ,arst_b_i             => arst_b_supervisor
+    ,arst_b_i             => arst_b_sys
     ,d_i                  => jtag_ini_pads.tck
     ,q_o                  => jtag_tck
     );
 
-  jtag_ini            <= (tck => jtag_tck, trst_n => jtag_ini_pads.trst_n, tms => jtag_ini_pads.tms, tdi => jtag_ini_pads.tdi);
+  -- Begin of the JTAG chain
+  jtag_ini            <= (tck => jtag_tck,     trst_n => jtag_ini_pads.trst_n, tms => jtag_ini_pads.tms, tdi => jtag_ini_pads.tdi);
+  jtag_tgt_chain(0)   <= (tdo => jtag_ini.tdi, tdo_en => '0');
+  jtag_ini_chain      <= jtag_chain_ini(jtag_ini, jtag_tgt_chain);
 
-  jtag_chain(0)       <= (tdo => jtag_ini.tdi, tdo_en => '0');
-
-  user_jtag_ini       <= (tck => jtag_ini.tck, trst_n => jtag_ini.trst_n, tms => jtag_ini.tms, tdi => jtag_chain(0).tdo);
-  jtag_chain(1)       <= (tdo => user_jtag_tgt.tdo, tdo_en => user_jtag_tgt.tdo_en or jtag_chain(0).tdo_en);
-
-  supervisor_jtag_ini <= (tck => jtag_ini.tck, trst_n => jtag_ini.trst_n, tms => jtag_ini.tms, tdi => jtag_chain(1).tdo);
-  jtag_chain(2)       <= (tdo => supervisor_jtag_tgt.tdo, tdo_en => supervisor_jtag_tgt.tdo_en or jtag_chain(1).tdo_en);
-
-  jtag_tgt            <= jtag_chain(4);
+  -- End of the JTAG chain
+  jtag_tgt            <= jtag_chain_tgt(jtag_tgt_chain);
 
   assert (not (USER_CPU_DEBUG_ENABLE or SUPERVISOR_CPU_DEBUG_ENABLE) or CPU_MODEL = "WardRV_fsm")
     report "PicoSoC_top : USER_CPU_DEBUG_ENABLE and SUPERVISOR_CPU_DEBUG_ENABLE need CPU_MODEL WardRV_fsm (" & CPU_MODEL & ")"
@@ -595,9 +597,10 @@ begin  -- architecture rtl
   -- * Captures sent byte per byte (tools/hwla2vcd.py of asylum-debug-hwla) :
   --   HWLA_LINK "uart" : on debug_uart_tx_o, UART HWLA_BAUD_RATE, 8 bits, no
   --   parity, 1 stop bit ; "jtag" : read by the debugger through the TAP of
-  --   jtag_axis (IDCODE PICOSOC_JTAG_IDCODE_HWLA), stage 3 of the JTAG chain
-  --   (a wire with "uart" or without DEBUG_ENABLE)
-  -- * One clock (clk) and the reset of the supervisor : a capture survives
+  --   jtag_axis (IDCODE PICOSOC_JTAG_IDCODE_HWLA), stage
+  --   PICOSOC_JTAG_CHAIN_HWLA of the JTAG chain (a wire with "uart" or
+  --   without DEBUG_ENABLE)
+  -- * One clock (clk) and the system reset (arst_b_sys) : a capture survives
   --   the reset of the user SoC by the supervisor
   -----------------------------------------------------------------------------
   gen_debug: if DEBUG_ENABLE = True
@@ -627,8 +630,6 @@ begin  -- architecture rtl
     signal   hwla_inject         : std_logic;  -- An error injected in a copy (trap set)
     signal   hwla_inject_r       : std_logic;
     signal   hwla_trigger        : std_logic;
-    signal   hwla_jtag_ini       : jtag_ini_t;
-    signal   hwla_jtag_tgt       : jtag_tgt_t;
   begin
     hwla_probe   <= diff
                   & debug_user.cpu_idata
@@ -651,9 +652,9 @@ begin  -- architecture rtl
     hwla_inject  <= '1' when USER_FAULT_INJECTION and hwla_inject_copy /= "000" else
                     '0';
 
-    process (clk, arst_b_supervisor) is
+    process (clk, arst_b_sys) is
     begin
-      if arst_b_supervisor = '0'
+      if arst_b_sys = '0'
       then
         hwla_inject_r <= '0';
       elsif rising_edge(clk)
@@ -663,9 +664,6 @@ begin  -- architecture rtl
     end process;
 
     hwla_trigger <= hwla_inject and not hwla_inject_r;
-
-    hwla_jtag_ini <= (tck => jtag_ini.tck, trst_n => jtag_ini.trst_n, tms => jtag_ini.tms, tdi => jtag_chain(2).tdo);
-    jtag_chain(3) <= (tdo => hwla_jtag_tgt.tdo, tdo_en => hwla_jtag_tgt.tdo_en or jtag_chain(2).tdo_en);
 
     ins_hwla : PicoSoC_hwla
       generic map
@@ -678,21 +676,22 @@ begin  -- architecture rtl
       )
       port map
       (clk_i                => clk
-      ,arst_b_i             => arst_b_supervisor
+      ,arst_b_i             => arst_b_sys
       ,probe_i              => hwla_probe
       ,trigger_i            => hwla_trigger
       ,status_o             => hwla_status
-      ,uart_tx_o            => debug_uart_tx
-      ,jtag_ini_i           => hwla_jtag_ini
-      ,jtag_tgt_o           => hwla_jtag_tgt
+      ,uart_tx_o            => hwla_uart_tx
+      ,jtag_ini_i           => jtag_ini_chain(PICOSOC_JTAG_CHAIN_HWLA)
+      ,jtag_tgt_o           => jtag_tgt_chain(PICOSOC_JTAG_CHAIN_HWLA)
       );
   end generate gen_debug;
 
   gen_debug_b: if DEBUG_ENABLE = False
   generate
-    debug_uart_tx   <= '1';  -- UART idle level
+    hwla_uart_tx    <= '1';  -- UART idle level
     hwla_status     <= (others => '0');
-    jtag_chain(3)   <= jtag_chain(2);
+    
+    jtag_tgt_chain(PICOSOC_JTAG_CHAIN_HWLA) <= jtag_tgt_chain(PICOSOC_JTAG_CHAIN_HWLA-1);
   end generate gen_debug_b;
 
   -----------------------------------------------------------------------------
@@ -712,22 +711,18 @@ begin  -- architecture rtl
   -----------------------------------------------------------------------------
   gen_debug_jtag: if DEBUG_ENABLE = True
   generate
-    signal   inject_ini          : jtag_ini_t;
-    signal   inject_tgt          : jtag_tgt_t;
+
     -- A signal : GHDL 6.0.0 crashes on an expression actual of status_i
     signal   status              : std_logic_vector(4+2+USER_NB_SWITCH+3+USER_NB_LED1+USER_NB_LED0-1 downto 0);
   begin
-    inject_ini    <= (tck => jtag_ini.tck, tdi => jtag_chain(3).tdo, tms => jtag_ini.tms, trst_n => jtag_ini.trst_n);
-    jtag_chain(4) <= (tdo => inject_tgt.tdo, tdo_en => inject_tgt.tdo_en or jtag_chain(3).tdo_en);
-
-    status <= hwla_status & arst_b_supervisor_soc & arst_b_user_sync & switch_i & led_supervisor & led1_user & led0_user;
+    status <= hwla_status & arst_b_supervisor_soc & arst_b_user_soc & switch_i & led_supervisor & led1_user & led0_user;
 
     ins_tap : PicoSoC_tap
       port map
       (clk_i                => clk
-      ,arst_b_i             => arst_b_supervisor
-      ,jtag_ini_i           => inject_ini
-      ,jtag_tgt_o           => inject_tgt
+      ,arst_b_i             => arst_b_sys
+      ,jtag_ini_i           => jtag_ini_chain(PICOSOC_JTAG_CHAIN_INJECT)
+      ,jtag_tgt_o           => jtag_tgt_chain(PICOSOC_JTAG_CHAIN_INJECT)
       ,diff_i               => diff
       ,status_i             => status
       ,inject_error_o       => inject_error_jtag
@@ -737,11 +732,12 @@ begin  -- architecture rtl
 
   gen_debug_jtag_b: if DEBUG_ENABLE = False
   generate
-    jtag_chain(4)     <= jtag_chain(3);
     inject_error_jtag <= (others => '0');
     inject_cpu        <= (others => '0');
+
+    jtag_tgt_chain(PICOSOC_JTAG_CHAIN_INJECT) <= jtag_tgt_chain(PICOSOC_JTAG_CHAIN_INJECT-1);
   end generate gen_debug_jtag_b;
 
-  debug_uart_tx_o   <= debug_uart_tx;
+  debug_uart_tx_o   <= hwla_uart_tx;
 
 end architecture rtl;
