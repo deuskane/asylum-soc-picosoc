@@ -185,7 +185,7 @@ component PicoSoC_clkrst is
     ;clk_o                   : out std_logic
 
     -- Resets, active low, released on clk_o
-    ;arst_b_sys_o            : out std_logic -- System Reset (debug units)
+    ;arst_b_sys_o            : out std_logic -- System reset (power-on) : board modules, debug units
     ;supervisor_ndmreset_i   : in  std_logic -- ndmreset of the debugger of the supervisor CPU
     ;arst_b_supervisor_soc_o : out std_logic -- Supervisor SoC
     ;arst_b_user_i           : in  std_logic -- Reset of the user SoC by the supervisor

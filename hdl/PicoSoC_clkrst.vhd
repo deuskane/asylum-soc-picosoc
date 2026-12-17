@@ -14,23 +14,26 @@
 --                reset of the clock divider
 --              * clk_o : clk_i divided by FSYS/FSYS_INT (clock divider, 50 %
 --                duty cycle)
---              * arst_b_sys_o : the same reset resynchronized on
---                clk_o : power-on reset of the supervisor domain (the board
---                modules, the debug units of the CPUs)
---              * arst_b_supervisor_soc_o : supervisor SoC, also reset by the
---                ndmreset of its debugger
+--              * arst_b_sys_o : system reset (power-on), the same reset
+--                resynchronized on clk_o : the board modules and the debug
+--                units of the CPUs
+--              * arst_b_supervisor_soc_o : supervisor SoC, reset by
+--                arst_b_sys_o or by the ndmreset of its debugger
 --              * arst_b_user_soc_o : user SoC, reset by the supervisor (or by
---                arst_b_sys_o without supervisor) or by the ndmreset
---                of its debugger, resynchronized on clk_o : 2 more cycles of
---                reset with a running clock, so that the registers without
---                reset (input stages of the GPIOs) are loaded before the
---                reset release
+--                arst_b_sys_o without supervisor) or by the ndmreset of its
+--                debugger
+--              The resets of the two SoCs are resynchronized on clk_o : 2 more
+--              cycles of reset with a running clock, so that the registers
+--              without reset (input stages of the GPIOs) are loaded before
+--              the reset release
 -------------------------------------------------------------------------------
 -- Copyright (c) 2026
 -------------------------------------------------------------------------------
 -- Revisions  :
 -- Date        Version  Author   Description
 -- 2026-11-23  1.0      mrosiere Created (clock and resets of PicoSoC_top)
+-- 2026-12-17  1.1      mrosiere Reset of the supervisor SoC resynchronized, as
+--                               the one of the user SoC ; resets renamed
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -55,7 +58,7 @@ entity PicoSoC_clkrst is
     ;clk_o                   : out std_logic
 
     -- Resets, active low, released on clk_o
-    ;arst_b_sys_o            : out std_logic -- System Reset (debug units)
+    ;arst_b_sys_o            : out std_logic -- System reset (power-on) : board modules, debug units
     ;supervisor_ndmreset_i   : in  std_logic -- ndmreset of the debugger of the supervisor CPU
     ;arst_b_supervisor_soc_o : out std_logic -- Supervisor SoC
     ;arst_b_user_i           : in  std_logic -- Reset of the user SoC by the supervisor
@@ -113,18 +116,24 @@ begin  -- architecture rtl
      );
 
   -----------------------------------------------------------------------------
-  -- Reset of the supervisor SoC : arst_b_sync2, or ndmreset of its debugger
+  -- System reset
   -----------------------------------------------------------------------------
-  arst_b_sys_o       <= arst_b_sync2;
-  arst_b_supervisor_soc_o <= arst_b_sync2 and not supervisor_ndmreset_i;
+  arst_b_sys_o              <= arst_b_sync2;
 
---  ins_reset_resynchronizer_supervisor : sync2dffrn
---    port map
---    (clk_i                => clk_o
---    ,arst_b_i             => arst_b_supervisor_soc_req
---    ,d_i                  => '1'
---    ,q_o                  => arst_b_supervisor_soc_o
---    );
+  -----------------------------------------------------------------------------
+  -- Reset of the supervisor SoC (from arst_b_sync2, or ndmreset of its
+  -- debugger), resynchronized on clk_o
+  -----------------------------------------------------------------------------
+  arst_b_supervisor_soc_req <= arst_b_sync2 and not supervisor_ndmreset_i;
+
+  ins_reset_resynchronizer_supervisor : sync2dffrn
+    port map
+    (clk_i                => clk_o
+    ,arst_b_i             => arst_b_supervisor_soc_req
+    ,d_i                  => '1'
+    ,q_o                  => arst_b_supervisor_soc_o
+    );
+
   -----------------------------------------------------------------------------
   -- Reset of the user SoC (from the supervisor or arst_b_sync2, or ndmreset
   -- of its debugger), resynchronized on clk_o
