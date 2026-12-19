@@ -253,9 +253,12 @@ CAPI=2:
 #                               active_low of logic_pkg (asylum:utils:pkg
 #                               1.13.0), hwla_uart_tx ; reset of the supervisor
 #                               SoC resynchronized on the SoC clock
+# 2026-12-19  4.10.2   mrosiere cpu_safety : SEU_BIT of WardRV on the rs1 field
+#                               (bits 15 / 16 / 17, were 7 / 8 / 9 : the error
+#                               was masked with a core of 3 cycles per instruction)
 #-----------------------------------------------------------------------------
 
-name        : asylum:soc:PicoSoC:4.10.1
+name        : asylum:soc:PicoSoC:4.10.2
 description : SoC with OpenBlaze8/WardRV, switch, led, UART, SPI, I2C, PWM, GIC, Timer, RAM, CRC, Spinlock and Mailbox
 
 #=========================================
