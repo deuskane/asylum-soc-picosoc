@@ -414,7 +414,7 @@ In [hdl/cpu_safety.vhd](hdl/cpu_safety.vhd), the inputs and the outputs of a cop
 
 TMR: 3 CPUs get the same inputs; `ics`, `iaddr`, the bus request, the interrupt acknowledge, TDO and `ndmreset` are majority-voted bit by bit. `diff_o` bits 0, 1, 2 latch the differences CPU0 / CPU1, CPU1 / CPU2 and CPU2 / CPU0.
 
-Fault injection: `inject_error(i)` XORs one instruction bit of CPU `i` (bit 17 / 16 / 15 for OpenBlaze8, bit 7 / 8 / 9 for WardRV) of every cluster. The bits are chosen so that the program goes wrong even when nothing detects the error: for WardRV they are the low bits of the `rd` field, so the instruction writes the wrong register (an `rd` of `x0` becomes a real register), or a store or a branch gets another immediate (the low bits of the opcode, used before 4.8.3, give an unknown opcode that WardRV_fsm runs as a no-operation: the program often went on). The difference flags of all clusters are ORed into `PicoSoC_user.diff_o`.
+Fault injection: `inject_error(i)` XORs one instruction bit of CPU `i` (bit 17 / 16 / 15 for OpenBlaze8, bit 15 / 16 / 17 for WardRV) of every cluster. The bits are chosen so that the program goes wrong even when nothing detects the error: for WardRV they are the low bits of the `rs1` field, so a load or a store gets another base register (an `rs1` of `x0` becomes a real register: another address on the bus at once), an operation or a branch another operand. The low bits of the `rd` field, used before 4.10.2, were often masked (a load of an unchanged value into another register, a branch not taken), the low bits of the opcode, used before 4.8.3, give an unknown opcode that WardRV_fsm runs as a no-operation. The difference flags of all clusters are ORed into `PicoSoC_user.diff_o`.
 
 `inject_error` comes from `PicoSoC_inject` (in `PicoSoC_top`), one trap per copy, so that a request is never lost (a request of one cycle may fall on a cycle where the CPU does not read its instruction):
 
@@ -1108,7 +1108,7 @@ To run a list of scenarios, build the target once, then run the list without rec
 
 ```bash
 make _sim_soc4_openblaze8_fault_c_user          # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target _sim_soc4_openblaze8_fault_c_user asylum:soc:PicoSoC:4.10.1 --TESTS_LIST=fault_tmr,switch
+fusesoc --cores-root . run --build-root build --no-export --run --target _sim_soc4_openblaze8_fault_c_user asylum:soc:PicoSoC:4.10.2 --TESTS_LIST=fault_tmr,switch
 ```
 
 To add a scenario: a package `tb_PicoSoC_<name>_pkg` with a procedure `run`, its name in `C_TESTS`, its applicability in `test_applies` and its case in `run_test` of [tb_PicoSoC_tests_pkg](sim/picosoc/tb_PicoSoC_tests_pkg.vhd), the file in the `files_sim` fileset, the name in the `TESTS_LIST` of the targets it applies to, then `make mk/targets.txt` and `make ci_generate`. An integration firmware `esw/test/test_<ip>.c` is a scenario of the same name: add it to `C_INTEGRATION` (it applies to its firmware only), give it a package when the testbench drives or checks pins (else `run_test` only calls `wait_pass`), and add its generators `gen_rv32i_user_test_<ip>` / `gen_picoblaze3_user_test_<ip>` and its targets `sim_soc1_<cpu>_c_test_<ip>` to the core.
