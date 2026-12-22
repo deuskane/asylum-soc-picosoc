@@ -151,9 +151,9 @@ sim_soc5_wardrv_fsm_fault_c_user_hwla                           : Simulation of 
 sim_soc5_wardrv_fsm_fault_c_user_hwla_tap                       : Simulation of the test esw/demo/user.c                - Without Supervisor, Safety TMR      , With    Fault Injection, HWLA capture of the error injected by the TAP INJECT on debug_uart_tx_o, HWLA_DEPTH 512, HWLA_PRE_TRIGGER 384, SoC clock 1.152 MHz (10 cycles per bit at 115200 baud, TCK of 10 SoC clock cycles), scenario hwla_tap
 sim_tap_inject                                                  : Testbench of PicoSoC_tap (injection / status TAP) alone, scenario inject (INJECT [2:0], the injection outside the CPUs, a level)
 sim_tap_inject_cpu                                              : Testbench of PicoSoC_tap (injection / status TAP) alone, scenario inject_cpu (INJECT [7:4] [11:8] [15:12], one pulse of one clock cycle per 0 -> 1 on the bit of the copy)
-syn_soc1                                                        : Synthesis (Artix-7, sky130) of PicoSoC_top, OpenBlaze8, soc1 (no supervisor, no safety)
-syn_soc4_ng_medium                                              : Synthesis (Artix-7, sky130) of PicoSoC_top, OpenBlaze8, soc4 (supervisor, TMR) with the NG-MEDIUM generics
-syn_wardrv_soc1                                                 : Synthesis (Artix-7, sky130) of PicoSoC_top, WardRV_fsm, soc1 (no supervisor, no safety)
-syn_wardrv_soc4_ng_medium                                       : Synthesis (Artix-7, sky130) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics
-syn_wardrv_soc4_ng_medium_debug                                 : Synthesis (Artix-7, sky130) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics, HWLA, JTAG injection / status TAP and both CPU debuggers
+syn_soc1                                                        : Synthesis (sky130, ECP5) of PicoSoC_top, OpenBlaze8, soc1 (no supervisor, no safety)
+syn_soc4_ng_medium                                              : Synthesis (sky130, ECP5) of PicoSoC_top, OpenBlaze8, soc4 (supervisor, TMR) with the NG-MEDIUM generics
+syn_wardrv_soc1                                                 : Synthesis (sky130, ECP5) of PicoSoC_top, WardRV_fsm, soc1 (no supervisor, no safety)
+syn_wardrv_soc4_ng_medium                                       : Synthesis (sky130, ECP5) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics
+syn_wardrv_soc4_ng_medium_debug                                 : Synthesis (sky130, ECP5) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics, HWLA, JTAG injection / status TAP and both CPU debuggers
 
