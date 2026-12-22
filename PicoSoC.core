@@ -896,7 +896,10 @@ filesets:
   #---------------------------------------
   syn_yosys:
   #---------------------------------------
-    # yosys_synth.sh / yosys_synth.mk / yosys_synth.py (pre_run hook of syn_*)
+    # yosys_synth.sh / yosys_synth.mk / yosys_synth.py (pre_run hook of syn_*),
+    # with the variables of PicoSoC (internal clock)
+    files        :
+      - mk/yosys_synth.mk : {file_type : user, copyto : yosys_synth_ip.mk}
     depend       :
       - asylum:utils:yosys_synth
 
@@ -1087,7 +1090,9 @@ targets:
   # Synthesis : PicoSoC_top with the generics of the target, by Yosys and
   # its GHDL plugin (yosys_synth 2.0.0), in sky130 and on Lattice ECP5,
   # each with the objectives area and speed : area and maximum frequency
-  # of the same netlist (OpenSTA, nextpnr-ecp5). Two configurations of
+  # of the same netlist (OpenSTA, nextpnr-ecp5) ; the maximum frequency is
+  # the one of the internal clock clk when clk_i is divided
+  # (mk/yosys_synth.mk : SYN_CLOCK_INT). Two configurations of
   # each lint_ghdl_synth_* CPU :
   # the smallest SoC (soc1) and the NG-MEDIUM board SoC (soc4 : supervisor,
   # TMR). The user ROM holds the firmware of lint_ghdl (user_identity.c).
