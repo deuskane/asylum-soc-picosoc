@@ -43,9 +43,10 @@
 --              captures in the chain (sim/openocd/hwla_check.cfg) ; with a
 --              supervisor and the fault injection, the error injected by
 --              OpenOCD resets the user SoC (led_diff_o, the count of the
---              supervisor, not 0 : the trap is set again while INJECT holds
---              the request, so the count depends on the time OpenOCD takes
---              to write INJECT back to 0)
+--              supervisor, changed during the session : the trap is set
+--              again while INJECT holds the request, so the count depends on
+--              the time OpenOCD takes to write INJECT back to 0 ; its value
+--              is not checked, 3 bits : 0 again after 8 resets)
 -------------------------------------------------------------------------------
 -- Copyright (c) 2026
 -------------------------------------------------------------------------------
@@ -61,6 +62,8 @@
 -- 2026-11-27  1.5      mrosiere HWLA_LINK : TAP of the HWLA captures in
 --                               PICOSOC_CHAIN, PICOSOC_HWLA_BYTES
 -- 2026-11-27  1.6      mrosiere HWLA : the difference flags in the probes
+-- 2026-12-23  1.7      mrosiere led_diff_o changed during the session (was not
+--                               0 at the end : wrong after 8 or 16 resets)
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -347,8 +350,9 @@ begin  -- architecture tb
   -- Sequencer
   -----------------------------------------------------------------------------
   p_main : process
-    file     f_cfg  : text;
-    variable v_line : line;
+    file     f_cfg   : text;
+    variable v_line  : line;
+    variable v_start : time;  -- Start of the debug session
   begin
     -- JTAG chain from TDO for the OpenOCD scripts : injection / status TAP,
     -- HWLA captures, supervisor CPU, user CPU of each cluster (the last one
@@ -397,6 +401,7 @@ begin  -- architecture tb
     check_value(led_diff_o, "000", ERROR, "led_diff : no difference before OpenOCD", C_SCOPE);
 
     -- OpenOCD and the scenario of the target
+    v_start := now;
     rbb_start <= '1';
     wait until quit = '1' for C_COSIM_TIMEOUT;
     if quit /= '1'
@@ -409,8 +414,9 @@ begin  -- architecture tb
     if SUPERVISOR and USER_FAULT_INJECTION
     then
       -- led_diff_o counts the resets of the user SoC : the trap of CPU1 is
-      -- set again while INJECT holds the request (until OpenOCD writes 0)
-      check_value(led_diff_o /= "000", ERROR, "led_diff : the supervisor reset the user SoC after the error injected in CPU1 by OpenOCD (INJECT)", C_SCOPE);
+      -- set again while INJECT holds the request (until OpenOCD writes 0).
+      -- Count of 3 bits, 0 again after 8 resets : any change since the start
+      check_value(led_diff_o'last_event < now - v_start, ERROR, "led_diff : the supervisor reset the user SoC after the error injected in CPU1 by OpenOCD (INJECT)", C_SCOPE);
     else
       check_value(led_diff_o, C_DIFF_AFTER, ERROR, "led_diff : CPU0 vs CPU1 only with an error injected in CPU1 by OpenOCD (INJECT)", C_SCOPE);
     end if;
