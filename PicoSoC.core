@@ -896,7 +896,10 @@ filesets:
   #---------------------------------------
   syn_yosys:
   #---------------------------------------
-    # yosys_synth.sh / yosys_synth.mk / yosys_synth.py (pre_run hook of syn_*)
+    # yosys_synth.sh / yosys_synth.mk / yosys_synth.py (pre_run hook of syn_*),
+    # with the variables of PicoSoC (internal clock)
+    files        :
+      - mk/yosys_synth.mk : {file_type : user, copyto : yosys_synth_ip.mk}
     depend       :
       - asylum:utils:yosys_synth
 
@@ -1084,9 +1087,13 @@ targets:
       - USER_NB_CPU=4
 
   #---------------------------------------
-  # Synthesis : size of PicoSoC_top with the generics of the target,
-  # Xilinx Artix-7 (LUT, FF, BRAM, DSP) and sky130 (area), by Yosys and
-  # its GHDL plugin. Two configurations of each lint_ghdl_synth_* CPU :
+  # Synthesis : PicoSoC_top with the generics of the target, by Yosys and
+  # its GHDL plugin (yosys_synth 2.0.0), in sky130 and on Lattice ECP5,
+  # each with the objectives area and speed : area and maximum frequency
+  # of the same netlist (OpenSTA, nextpnr-ecp5) ; the maximum frequency is
+  # the one of the internal clock clk when clk_i is divided
+  # (mk/yosys_synth.mk : SYN_CLOCK_INT). Two configurations of
+  # each lint_ghdl_synth_* CPU :
   # the smallest SoC (soc1) and the NG-MEDIUM board SoC (soc4 : supervisor,
   # TMR). The user ROM holds the firmware of lint_ghdl (user_identity.c).
   # The pre_run hook (yosys_synth.sh of asylum:utils:yosys_synth) adds
@@ -1094,7 +1101,7 @@ targets:
   #---------------------------------------
   syn_soc1 : &syn
     << : *lint_ghdl
-    description     : Synthesis (Artix-7, sky130) of PicoSoC_top, OpenBlaze8, soc1 (no supervisor, no safety)
+    description     : Synthesis (sky130, ECP5) of PicoSoC_top, OpenBlaze8, soc1 (no supervisor, no safety)
     filesets_append : [pbcc_dep, syn, syn_yosys]
     tools :
       ghdl :
@@ -1111,7 +1118,7 @@ targets:
   syn_soc4_ng_medium :
   #---------------------------------------
     << : *syn
-    description     : Synthesis (Artix-7, sky130) of PicoSoC_top, OpenBlaze8, soc4 (supervisor, TMR) with the NG-MEDIUM generics
+    description     : Synthesis (sky130, ECP5) of PicoSoC_top, OpenBlaze8, soc4 (supervisor, TMR) with the NG-MEDIUM generics
     parameters      :
       - SUPERVISOR=true
       - USER_SAFETY=tmr
@@ -1136,7 +1143,7 @@ targets:
   syn_wardrv_soc1 : &syn_wardrv
   #---------------------------------------
     << : *syn
-    description     : Synthesis (Artix-7, sky130) of PicoSoC_top, WardRV_fsm, soc1 (no supervisor, no safety)
+    description     : Synthesis (sky130, ECP5) of PicoSoC_top, WardRV_fsm, soc1 (no supervisor, no safety)
     generate        : [gen_rv32i_user_c_identity,gen_rv32i_supervisor_c_dummy]
     parameters      :
       - CPU_MODEL=WardRV_fsm
@@ -1149,7 +1156,7 @@ targets:
   syn_wardrv_soc4_ng_medium :
   #---------------------------------------
     << : *syn_wardrv
-    description     : Synthesis (Artix-7, sky130) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics
+    description     : Synthesis (sky130, ECP5) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics
     parameters      :
       - CPU_MODEL=WardRV_fsm
       - SUPERVISOR=true
@@ -1175,7 +1182,7 @@ targets:
   syn_wardrv_soc4_ng_medium_debug :
   #---------------------------------------
     << : *syn_wardrv
-    description     : Synthesis (Artix-7, sky130) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics, HWLA, JTAG injection / status TAP and both CPU debuggers
+    description     : Synthesis (sky130, ECP5) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics, HWLA, JTAG injection / status TAP and both CPU debuggers
     parameters      :
       - CPU_MODEL=WardRV_fsm
       - SUPERVISOR=true
