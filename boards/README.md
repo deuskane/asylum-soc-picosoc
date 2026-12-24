@@ -133,10 +133,6 @@ python3 tools/modbus/modbus_server_debug.py      # needs hjson and pyserial, pri
 `modbus_server.py` reads `switch`, writes the value to `led0` and a counter to `led1`, until Ctrl-C.
 `modbus_server_debug.py` writes 1 to `led0`, then stops. The board is the slave `0x5A`, at 9600 baud. The serial port `/dev/ttyUSB0` is set in the scripts.
 
-> [!IMPORTANT]
-> The scripts use the base address of each GPIO, which is its register `isr`: the LEDs do not change.
-> To drive them, add 2 (register `data`) to these addresses in the script.
-
 ## Digilent Basys1
 
 [Digilent-Basys1/pads.ucf](Digilent-Basys1/pads.ucf) is a pin file only: no target uses it. It has no

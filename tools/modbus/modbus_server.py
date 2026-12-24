@@ -11,6 +11,8 @@ logging.basicConfig()
 log = logging.getLogger()
 log.setLevel(logging.INFO)  # Change to logging.INFO to reduce verbosity
 
+GPIO_DATA = 2  # Register data of a GPIO, from its base address (GPIO_IRQ_DATA of GPIO_irq_csr.h)
+
 def modbus_connect(port: str, baudrate: int, parity: str = 'N') -> ModbusSerialClient:
     log.info(f"Connecting to Modbus RTU on port={port}, baudrate={baudrate}, parity={parity}")
     client = ModbusSerialClient(
@@ -67,17 +69,21 @@ if __name__ == "__main__":
         addrmap_hjson = hjson.loads((Path(__file__).parent / "addrmap_user.hjson").read_text(encoding="utf-8"))
         addrmap       = {item["name"]: int(item["base"],16) for item in addrmap_hjson}
                       
+        switch        = addrmap["switch"] + GPIO_DATA
+        led0          = addrmap["led0"]   + GPIO_DATA
+        led1          = addrmap["led1"]   + GPIO_DATA
+
         client        = modbus_connect(port=port_name, baudrate=baudrate, parity=parity)
         
-        modbus_write (client, slave_id=slave_id, address=addrmap["led0"], value=0x003C)
-        modbus_read  (client, slave_id=slave_id, address=addrmap["led0"], count=1)
-        modbus_read  (client, slave_id=slave_id, address=addrmap["led0"], count=1)
+        modbus_write (client, slave_id=slave_id, address=led0, value=0x003C)
+        modbus_read  (client, slave_id=slave_id, address=led0, count=1)
+        modbus_read  (client, slave_id=slave_id, address=led0, count=1)
 
         cnt           = 0
         while True:
-            res = modbus_read  (client, slave_id=slave_id, address=addrmap["switch"], count=1)
-            modbus_write (client, slave_id=slave_id, address=addrmap["led0"], value=res[0])            
-            modbus_write (client, slave_id=slave_id, address=addrmap["led1"], value=(cnt&0xFF))            
+            res = modbus_read  (client, slave_id=slave_id, address=switch, count=1)
+            modbus_write (client, slave_id=slave_id, address=led0, value=res[0])            
+            modbus_write (client, slave_id=slave_id, address=led1, value=(cnt&0xFF))            
             cnt += 1
         
     except Exception as e:

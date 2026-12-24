@@ -8,6 +8,8 @@ from pathlib import Path
 
 DEBUG = True  # Set to False to disable debug output
 
+GPIO_DATA = 2  # Register data of a GPIO, from its base address (GPIO_IRQ_DATA of GPIO_irq_csr.h)
+
 def debug(msg):
     if DEBUG:
         print(f"[DEBUG] {msg}")
@@ -97,7 +99,7 @@ if __name__ == "__main__":
         
         slave_id = 0x5A
 
-        write_single_register(port, slave_id, address=addrmap["led0"], value=0x0001)
+        write_single_register(port, slave_id, address=addrmap["led0"] + GPIO_DATA, value=0x0001)
 
     except Exception as e:
         print(f"[ERROR] {e}")
