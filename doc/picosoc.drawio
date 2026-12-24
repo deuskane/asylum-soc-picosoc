@@ -194,7 +194,7 @@
             <mxPoint x="206" y="655" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="7QJyl6HQu-qQAunHDLOs-73" parent="7QJyl6HQu-qQAunHDLOs-37" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="6" vertex="1">
+        <mxCell id="7QJyl6HQu-qQAunHDLOs-73" parent="7QJyl6HQu-qQAunHDLOs-37" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="8" vertex="1">
           <mxGeometry height="20" width="20" x="170" y="650" as="geometry" />
         </mxCell>
         <mxCell id="7QJyl6HQu-qQAunHDLOs-74" edge="1" parent="7QJyl6HQu-qQAunHDLOs-37" style="endArrow=none;html=1;" value="">
@@ -255,7 +255,7 @@
         <mxCell id="7QJyl6HQu-qQAunHDLOs-92" parent="7QJyl6HQu-qQAunHDLOs-37" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffcc99;strokeColor=#36393d;shadow=1;" value="&lt;b&gt;SPI&lt;/b&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;(sbi_spi)&lt;/div&gt;" vertex="1">
           <mxGeometry height="80" width="80" x="640" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="7QJyl6HQu-qQAunHDLOs-95" parent="7QJyl6HQu-qQAunHDLOs-37" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;" value="spi_sclk_o&lt;div&gt;spi_cs_b_o&lt;/div&gt;&lt;div&gt;spi_mosi_o&lt;/div&gt;&lt;div&gt;spi_miso_i&lt;/div&gt;" vertex="1">
+        <mxCell id="7QJyl6HQu-qQAunHDLOs-95" parent="7QJyl6HQu-qQAunHDLOs-37" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;whiteSpace=wrap;rounded=0;" value="spi_sclk_o&lt;div&gt;spi_cs_b_o&lt;/div&gt;&lt;div&gt;spi_io_io&lt;/div&gt;" vertex="1">
           <mxGeometry height="20" width="40" x="660" y="800" as="geometry" />
         </mxCell>
         <mxCell id="7QJyl6HQu-qQAunHDLOs-96" edge="1" parent="7QJyl6HQu-qQAunHDLOs-37" style="endArrow=none;html=1;" value="">
@@ -264,7 +264,7 @@
             <mxPoint x="686" y="655" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="7QJyl6HQu-qQAunHDLOs-97" parent="7QJyl6HQu-qQAunHDLOs-37" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="4" vertex="1">
+        <mxCell id="7QJyl6HQu-qQAunHDLOs-97" parent="7QJyl6HQu-qQAunHDLOs-37" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="10" vertex="1">
           <mxGeometry height="20" width="20" x="650" y="650" as="geometry" />
         </mxCell>
         <mxCell id="7QJyl6HQu-qQAunHDLOs-98" edge="1" parent="7QJyl6HQu-qQAunHDLOs-37" source="7QJyl6HQu-qQAunHDLOs-99" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="7QJyl6HQu-qQAunHDLOs-114">
@@ -1939,7 +1939,7 @@
             <mxPoint x="1090" y="880" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="picosoc-jtag-90" value="inject_error ([2:0]) ; inject_cpu ([15:4],&lt;br&gt;a pulse per 0 -&amp;gt; 1, not ORed) of cpu_safety" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;verticalAlign=middle;rounded=0;fontSize=10;fontColor=#666666;fontStyle=2;align=center;" vertex="1" parent="1">
+        <mxCell id="picosoc-jtag-90" value="inject_error ([2:0], trapped) ; inject_cpu ([15:4],&lt;br&gt;a level, not ORed) of cpu_safety" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;verticalAlign=middle;rounded=0;fontSize=10;fontColor=#666666;fontStyle=2;align=center;" vertex="1" parent="1">
           <mxGeometry x="1020" y="880" width="220" height="30" as="geometry"/>
         </mxCell>
         <mxCell id="picosoc-jtag-91" value="reads diff (INJECT) ;&lt;br&gt;LEDs, switches, resets,&lt;br&gt;HWLA flags (STATUS)" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;verticalAlign=middle;rounded=0;fontSize=10;fontColor=#666666;fontStyle=2;align=left;" vertex="1" parent="1">

@@ -5,7 +5,7 @@
    "wave": "p.........................."
   },
   {
-   "name": "trigger (diff)",
+   "name": "diff(0) rises",
    "wave": "0................10........"
   },
   {},
@@ -89,7 +89,7 @@
   "text": "HWLA capture of an error in CPU1 (scenario hwla, WardRV_fsm, lock-step), decoded by hwla2vcd.py"
  },
  "foot": {
-  "text": "SoC clock cycles 36 to 62 of the capture (1.152 MHz). The firmware writes the new switches 0x96 to LED0 (daddr 0A, dwdata 96), loops (iaddr 0A4 -> 07E) and reads them again (daddr 06, drdata 96) ; the trigger is the difference of the copies of the CPU"
+  "text": "SoC clock cycles 36 to 62 of the capture (1.152 MHz). The firmware writes the new switches 0x96 to LED0 (daddr 0A, dwdata 96), loops (iaddr 0A4 -> 07E) and reads them again (daddr 06, drdata 96) ; diff(0) rises when the compare sees the error of CPU1"
  },
  "config": {
   "hscale": 2
