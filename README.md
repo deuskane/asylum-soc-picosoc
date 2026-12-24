@@ -350,9 +350,9 @@ The programs are in [esw/](esw/), and the C drivers in [esw/include/](esw/includ
 
 1. Include `addrmap_user.h`: it gives the base addresses, the interrupt masks and every driver.
 2. Set the direction of the GPIOs: `gpio_setup(SWITCH, INPUT)`, `gpio_setup(LED0, OUTPUT)`.
-3. Set up the UART: `uart_setup(UART, CLOCK_FREQ, BAUD_RATE, 0)`. Both values come from the options of the generator.
+3. Set up the UART: `uart_setup(UART, CLOCK_FREQ, BAUD_RATE, 0)`. Both values come from the options of the generator. Without the option `-DHAVE_UART`, the UART functions do nothing. The driver turns on the flow control: the UART sends only while `uart_cts_b_io` is 0.
 4. Set up the interrupts: clear the old events with `gic_clr`, enable the sources with `gic_it_enable`, then call `interrupt_setup(isr)` and `interrupt_enable()`. The UART, the timer and `SWITCH` have their own mask too: enable the event there with the same macros, for example `gic_it_enable(TIMER, TIMER_IT_DONE_MSK)`.
-5. In the interrupt routine, read `gic_isr`, serve the source, then clear it with `gic_clr`, in the peripheral first, then in the GIC. A mailbox source stays active while its channel has data: read the data first.
+5. In the interrupt routine, read `gic_isr`, serve the source, then clear it with `gic_clr`, in the peripheral first, then in the GIC. The received data of the UART and of the mailbox keep the source active: read them before the clear. For `SWITCH` and the timer, clear the event in the peripheral before you serve it: a new event during the service is then not lost.
 
 > [!IMPORTANT]
 > Clear a GIC source before you enable it: the GIC also records the events of the masked sources.

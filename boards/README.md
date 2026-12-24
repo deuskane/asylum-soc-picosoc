@@ -130,8 +130,12 @@ python3 tools/modbus/modbus_server.py            # needs hjson and pymodbus 2.x
 python3 tools/modbus/modbus_server_debug.py      # needs hjson and pyserial, prints every frame
 ```
 
-`modbus_server.py` copies the switches to LED0 and shows a counter on LED1, until Ctrl-C.
-`modbus_server_debug.py` writes 1 in LED0, then stops. The board is the slave `0x5A`, at 9600 baud. The serial port `/dev/ttyUSB0` is set in the scripts.
+`modbus_server.py` reads `switch`, writes the value to `led0` and a counter to `led1`, until Ctrl-C.
+`modbus_server_debug.py` writes 1 to `led0`, then stops. The board is the slave `0x5A`, at 9600 baud. The serial port `/dev/ttyUSB0` is set in the scripts.
+
+> [!IMPORTANT]
+> The scripts use the base address of each GPIO, which is its register `isr`: the LEDs do not change.
+> To drive them, add 2 (register `data`) to these addresses in the script.
 
 ## Digilent Basys1
 
