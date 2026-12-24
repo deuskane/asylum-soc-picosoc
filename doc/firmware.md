@@ -16,7 +16,7 @@ target is built: a target always runs the same program.
 | File | Program |
 |------|---------|
 | [esw/demo/user_identity.c](../esw/demo/user_identity.c), [.psm](../esw/demo/user_identity.psm) | LED0 = switches, in C and in OpenBlaze8 assembler. `-DINVERT_SWITCH` inverts the switches (C) |
-| [esw/demo/user.c](../esw/demo/user.c) | LED0 = switches, LED1 counts the pushes of the user button, UART echo by interrupt. One UART line per loop: loop counter, switches, one SPI byte, results of a spinlock and a mailbox test |
+| [esw/demo/user.c](../esw/demo/user.c) | LED0 = switches, LED1 counts the interrupts of the user button, UART echo by interrupt. One UART line per loop: loop counter, switches, one SPI byte, results of a spinlock and a mailbox test |
 | [esw/demo/user_loop.c](../esw/demo/user_loop.c) | LED0 = switches, and one UART line per loop, `Loop <loop number> <pseudo random number>`. The numbers are the same after every reset, so a wrong or missing line shows an error (WardRV) |
 | [esw/demo/user_hello.c](../esw/demo/user_hello.c) | Several clusters: each CPU prints `CPU <number> - Loop <counter>` under the spinlock. LED0 shows the shared counter, LED1 the CPUs seen (WardRV) |
 | [esw/protocol/user_modbus_rtu.c](../esw/protocol/user_modbus_rtu.c) | Modbus RTU server on the UART, slave `0x5A`: functions `0x03` (read) and `0x06` (write) of any address of the SoC |
@@ -85,15 +85,17 @@ your own checks, [add a scenario](../sim/README.md#add-a-scenario).
 | `-DCLOCK_FREQ=<Hz>` | Frequency of the SoC: the value of `FSYS_INT` |
 | `-DBAUD_RATE=<baud>` | Baud rate of the UART: the value of `USER_BAUD_RATE` |
 | `-DHAVE_SPI`, `-DHAVE_SPI_MEMORY` | Enables the SPI driver, and the use of an SPI flash in `user.c` |
-| `-Dpicoblaze --all-callee-saves` | Mandatory for OpenBlaze8 |
+| `-Dpicoblaze` | Mandatory for OpenBlaze8 |
+| `--all-callee-saves` | OpenBlaze8: shorter program when it has many functions. Only `user_modbus_rtu.c` needs it to fit in the ROM. Read the [warning](#limits-of-the-compilers) first |
 
-For OpenBlaze8, use the generator `pbcc_gen`, the last options of the table, and the parameters
-`*cfg_ng_medium_openblaze8` in the target. Every parameter of the two generators:
+For OpenBlaze8, use the generator `pbcc_gen` with `-Dpicoblaze`. In the target, use the supervisor
+program `gen_picoblaze3_supervisor_c_dummy` and the parameters `*cfg_ng_medium_openblaze8`. Every
+parameter of the two generators:
 [asylum-utils-generators](https://github.com/deuskane/asylum-utils-generators).
 
 The compiled program is in the cache of FuseSoC,
-`~/.cache/fusesoc/generator_cache/asylum_soc_PicoSoC-<generator entry>_*/build/`. For WardRV,
-the `.lst` file shows the assembler code next to the C code.
+`~/.cache/fusesoc/generator_cache/asylum_soc_PicoSoC-<generator entry>_*/`. For WardRV, the file
+`build/<file>.lst` shows the assembler code next to the C code. For OpenBlaze8, it is `<file>.psm`.
 
 ## Programs of one peripheral
 
@@ -146,12 +148,13 @@ WardRV (`rvcc_gen`, GCC):
 
 OpenBlaze8 (`pbcc_gen`, SDCC):
 
-- The program is limited to 1024 instructions of 18 bits.
-- A loop with a variable address, `PORT_WR(base, i, data)`, is compiled wrongly. This is why
-  `test_ram.c` exists for WardRV only.
-- A function that ends with an infinite loop breaks the register saves of the next function. Put the
-  infinite loop in a macro, as in [test.h](../esw/include/test.h).
-- A register saved inside a branch is restored on every path. In an interrupt routine, call one
-  function per source, as in [test_mailbox.c](../esw/test/test_mailbox.c).
-- A register is saved at its first use, even inside a loop of `main`: it is then saved at each turn.
-  [test_i2c.c](../esw/test/test_i2c.c) shows how to avoid it.
+- The program is limited to 1024 instructions of 18 bits. A longer program does not stop the build:
+  the log shows `Invalid address`, and the end of the program is lost.
+- The variables and the data stack are in the memory of the CPU, not in RAM1.
+
+> [!WARNING]
+> The compiler can write wrong code without any message, above all with `--all-callee-saves`: a
+> register first used in a loop or a branch is saved there, but restored once. The data stack then
+> moves at each turn, and can overwrite a variable. `user_modbus_rtu.c` is hit: on OpenBlaze8, it
+> stops answering after about 40 frames (simulated). The cases, and what to write instead:
+> [Check the generated code](https://github.com/deuskane/asylum-processor-OpenBlaze8/blob/main/doc/programming-in-c.md#check-the-generated-code).

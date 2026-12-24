@@ -21,10 +21,10 @@ Asylum project.
 A target fixes the programs of the ROMs and the generics of the SoC. Its name gives them:
 `sim_<configuration>_<cpu>[_fault]_<program>[_<scenario>]`, for example
 `sim_soc3_wardrv_fsm_fault_c_user`. The [configurations](../README.md#configuration) are `soc1` to
-`soc5`, and `soc3x2` has 2 clusters. `make help` lists the targets with their description.
+`soc5`, and `soc3x2` has 2 clusters. [mk/targets.txt](../mk/targets.txt) lists the targets with their
+description.
 
-Five targets start with `_sim_` and only build the testbench. Use them to run your own list of
-scenarios:
+These five targets only build the testbench. Use them to run your own list of scenarios:
 
 | Target | Configuration |
 |--------|---------------|
@@ -47,7 +47,7 @@ the debug functions:
 | Scenario | Checks |
 |----------|--------|
 | `switch` | LED0 follows the switches, no difference flag |
-| `it_user` | One interrupt per pulse of `it_user_i`, counted on LED1 |
+| `it_user` | One interrupt per short pulse of `it_user_i`, at least one for a long pulse, counted on LED1 |
 | `uart` | Banner, echo by interrupt and 6 lines of `user.c`, character by character |
 | `sequence` | Lines of `user_loop.c` against a reference model |
 | `inject_cpu` | `user_loop.c` goes on after an injection inside the copy 0 of the CPU |

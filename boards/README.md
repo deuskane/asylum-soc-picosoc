@@ -77,6 +77,9 @@ The pads are in [NanoXplore-DK625V0/pads.py](NanoXplore-DK625V0/pads.py). The bu
 | USER_D0 to USER_D2 | `led_diff_o[0]` to `led_diff_o[2]` | Errors counted by the supervisor |
 | USER_D3 to USER_D7, USER_CS_N, USER_WE_N, USER_DATA_OE | `led1_o[0]` to `led1_o[7]` | LED bank 1 |
 
+A push on a button lasts thousands of cycles of the SoC: S8 to S10 inject errors, and S12 repeats the
+interrupt, until the release. One push can count many times on the LEDs.
+
 ## UART pads
 
 Connect a 3.3 V FTDI cable to the test point TP2. The wiring does not change with the function:
@@ -119,7 +122,8 @@ S5 and S6 choose the function:
 
 ## Modbus scripts
 
-Load a `_modbus_rtu` target, set S5 S6 to `0 0`, then run:
+Load a `_modbus_rtu` target of WardRV, set S5 S6 to `0 0`, then run the script. On OpenBlaze8, the
+program stops answering after about 40 frames ([why](../doc/firmware.md#limits-of-the-compilers)).
 
 ```bash
 python3 tools/modbus/modbus_server.py            # needs hjson and pymodbus 2.x
@@ -132,4 +136,4 @@ python3 tools/modbus/modbus_server_debug.py      # needs hjson and pyserial, pri
 ## Digilent Basys1
 
 [Digilent-Basys1/pads.ucf](Digilent-Basys1/pads.ucf) is a pin file only: no target uses it. It has no
-pin for the UART, SPI, I2C, PWM and `debug_mux_sel_i`.
+pin for the UART, SPI, I2C, PWM, `it_user_i`, `inject_error_i` and `debug_mux_sel_i`.

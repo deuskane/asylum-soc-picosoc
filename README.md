@@ -50,7 +50,7 @@ PicoSoC connects the Asylum IPs around a CPU and runs C programs on them. The us
 
 ![Block diagram of PicoSoC](doc/picosoc-overview.png)
 
-Top: the supervisor SoC. Bottom: the user SoC. The dashed box is a CPU cluster, repeated `USER_NB_CPU` times. The interconnect ICN2 and the peripherals are shared.
+Top: the supervisor SoC. Bottom: the user SoC. The dashed box is a CPU cluster, repeated `USER_NB_CPU` times. The interconnect ICN2 and the peripherals are shared. In the supervisor SoC, `LED 0` and `LED 1` are the GPIOs `RST` and `LED` of the [memory map](#memory-map).
 
 ## Getting Started
 
@@ -108,7 +108,7 @@ use     asylum.PicoSoC_pkg.all;
      ,FSYS_INT              => 12_500_000
      ,CPU_MODEL             => "WardRV_fsm"
      ,USER_BAUD_RATE        => 9600
-     ,USER_SAFETY           => "tmr"
+     ,USER_SAFETY           => "tmr"            -- ROM_supervisor compiled with -DSAFETY_TMR
     )
     port map
     ( clk_i                 => clk
@@ -136,7 +136,7 @@ use     asylum.PicoSoC_pkg.all;
 
 ## Hardware Interfaces
 
-Top-level entity: **`PicoSoC_top`** ([hdl/PicoSoC_top.vhd](hdl/PicoSoC_top.vhd)), component in `asylum.PicoSoC_pkg`. The switches, the buttons, the resets, `uart_rx_i` and `debug_mux_sel_i` are synchronized inside.
+Top-level entity: **`PicoSoC_top`** ([hdl/PicoSoC_top.vhd](hdl/PicoSoC_top.vhd)), component in `asylum.PicoSoC_pkg`. The switches, the buttons, the reset, the inputs of the UART and `debug_mux_sel_i` are synchronized inside.
 
 | Group | Name | Direction | Type | Description |
 |-------|------|-----------|------|-------------|
@@ -145,7 +145,7 @@ Top-level entity: **`PicoSoC_top`** ([hdl/PicoSoC_top.vhd](hdl/PicoSoC_top.vhd))
 | Switches, LEDs | `switch_i` | in | std_logic_vector(USER_NB_SWITCH-1 downto 0) | Switches, read by the user SoC |
 | | `led0_o` | out | std_logic_vector(USER_NB_LED0-1 downto 0) | LED bank 0 of the user SoC |
 | | `led1_o` | out | std_logic_vector(USER_NB_LED1-1 downto 0) | LED bank 1 of the user SoC |
-| | `led_diff_o` | out | std_logic_vector(2 downto 0) | LEDs of the supervisor (count of the errors). Without supervisor: the difference flags of the CPU copies |
+| | `led_diff_o` | out | std_logic_vector(2 downto 0) | LEDs of the supervisor (count of the errors, modulo 8). Without supervisor: the difference flags of the CPU copies |
 | UART pads | `uart_rx_i` | in | std_logic | UART receive, or JTAG TCK |
 | | `uart_tx_io` | inout | std_logic | UART transmit (output), or JTAG TDI (input) |
 | | `uart_cts_b_io` | inout | std_logic | UART Clear To Send, active low (input), or JTAG TDO (output during the scans, else `'Z'`) |
@@ -166,7 +166,7 @@ Top-level entity: **`PicoSoC_top`** ([hdl/PicoSoC_top.vhd](hdl/PicoSoC_top.vhd))
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
 | `FSYS` | positive | `50_000_000` | Frequency of `clk_i` in Hz |
-| `FSYS_INT` | positive | `50_000_000` | Frequency of the SoC in Hz: `clk_i` is divided by `FSYS/FSYS_INT` |
+| `FSYS_INT` | positive | `50_000_000` | Frequency of the SoC in Hz: `clk_i` is divided by `FSYS/FSYS_INT`, a whole number |
 | `RESET_POLARITY` | string | `"low"` | Active level of `arst_i`: `"low"` or `"high"` |
 | `CPU_MODEL` | string | `"OpenBlaze8"` | `"OpenBlaze8"` or `"WardRV_fsm"`, for the user and supervisor CPUs. The ROMs must be compiled for this CPU |
 | `USER_NB_CPU` | natural | `1` | Number of CPU clusters of the user SoC |
@@ -177,10 +177,10 @@ Top-level entity: **`PicoSoC_top`** ([hdl/PicoSoC_top.vhd](hdl/PicoSoC_top.vhd))
 | `USER_NB_SWITCH` | positive | `8` | Width of `switch_i`, 1 to 8 |
 | `USER_NB_LED0`, `USER_NB_LED1` | positive | `8` | Width of `led0_o` and `led1_o`, 1 to 8 |
 | `USER_BAUD_RATE` | integer | `115200` | Baud rate of the user UART after the reset |
-| `USER_UART_DEPTH_TX`, `USER_UART_DEPTH_RX` | positive | `1` | Depth of the UART FIFOs |
-| `USER_SPI_DEPTH_CMD`, `USER_SPI_DEPTH_TX`, `USER_SPI_DEPTH_RX` | positive | `1` | Depth of the SPI FIFOs |
+| `USER_UART_DEPTH_TX`, `USER_UART_DEPTH_RX` | positive | `1` | Depth of the UART FIFOs, a power of 2 |
+| `USER_SPI_DEPTH_CMD`, `USER_SPI_DEPTH_TX`, `USER_SPI_DEPTH_RX` | positive | `1` | Depth of the SPI FIFOs, a power of 2 |
 | `USER_SPI_NB_IO` | natural | `8` | Number of SPI data pads, up to 8 |
-| `USER_MAILBOX_FIFO0_DEPTH_TX`, `USER_MAILBOX_FIFO0_DEPTH_RX`, `USER_MAILBOX_FIFO1_DEPTH_TX`, `USER_MAILBOX_FIFO1_DEPTH_RX` | natural | `4` | Depth of the mailbox FIFOs |
+| `USER_MAILBOX_FIFO0_DEPTH_TX`, `USER_MAILBOX_FIFO0_DEPTH_RX`, `USER_MAILBOX_FIFO1_DEPTH_TX`, `USER_MAILBOX_FIFO1_DEPTH_RX` | natural | `4` | Depth of the mailbox FIFOs, 0 or a power of 2. A channel holds the bytes of both FIFOs |
 | `USER_SAFETY` | string | `"lock-step"` | CPU safety: `"none"`, `"lock-step"` or `"tmr"` |
 | `USER_LOCK_STEP_DEPTH` | natural | `2` | Lock-step: delay of the second copy, in cycles |
 | `USER_FAULT_INJECTION` | boolean | `True` | Connects the fault injection to the CPUs |
@@ -351,8 +351,8 @@ The programs are in [esw/](esw/), and the C drivers in [esw/include/](esw/includ
 1. Include `addrmap_user.h`: it gives the base addresses, the interrupt masks and every driver.
 2. Set the direction of the GPIOs: `gpio_setup(SWITCH, INPUT)`, `gpio_setup(LED0, OUTPUT)`.
 3. Set up the UART: `uart_setup(UART, CLOCK_FREQ, BAUD_RATE, 0)`. Both values come from the options of the generator.
-4. Set up the interrupts: clear the old events with `gic_clr`, enable the sources with `gic_it_enable`, then call `interrupt_setup(isr)` and `interrupt_enable()`.
-5. In the interrupt routine, read `gic_isr`, serve the source, then clear it with `gic_clr`. A mailbox source stays active while its channel has data: read the data first.
+4. Set up the interrupts: clear the old events with `gic_clr`, enable the sources with `gic_it_enable`, then call `interrupt_setup(isr)` and `interrupt_enable()`. The UART, the timer and `SWITCH` have their own mask too: enable the event there with the same macros, for example `gic_it_enable(TIMER, TIMER_IT_DONE_MSK)`.
+5. In the interrupt routine, read `gic_isr`, serve the source, then clear it with `gic_clr`, in the peripheral first, then in the GIC. A mailbox source stays active while its channel has data: read the data first.
 
 > [!IMPORTANT]
 > Clear a GIC source before you enable it: the GIC also records the events of the masked sources.
@@ -360,9 +360,12 @@ The programs are in [esw/](esw/), and the C drivers in [esw/include/](esw/includ
 > [!WARNING]
 > `CLOCK_FREQ` must be equal to `FSYS_INT`. Otherwise the UART runs at a wrong baud rate.
 
+> [!WARNING]
+> A read of an empty FIFO or a write to a full one (UART, SPI, I2C, mailbox) stops the CPU, without interrupt, until the FIFO has data or room. It also stops the other clusters: nothing can then fill or empty the mailbox. Read its status before each access.
+
 ### Example
 
-LED0 shows the switches, and LED1 counts the pushes on the button of `it_user_i`:
+LED0 shows the switches, and LED1 counts the interrupts of `it_user_i`. The interrupt repeats as long as the input is active:
 
 ```c
 #include <stdint.h>
@@ -407,7 +410,7 @@ Every testbench checks its results by itself. Those of `PicoSoC_top` run the pro
 
 Together, the targets cover both CPUs and the configurations `soc1` to `soc5`. Tables of the scenarios, co-simulation and mutation tests: [sim/README.md](sim/README.md).
 
-Not simulated: `USER_ICN_TARGET_SEL = "mux"`, `USER_ICN_MASTER_SEL = "roundrobin"`, the depths of the RAMs, of the lock-step and of the mailbox other than their defaults, and the board targets. How to run the targets or a list of scenarios, and the CI: [verification flow](https://github.com/deuskane/asylum-project/blob/main/doc/verification.md).
+Not simulated: `USER_ICN_TARGET_SEL = "mux"`, `USER_ICN_MASTER_SEL = "roundrobin"`, the depths of the RAMs, of the lock-step, of the mailbox and of the SPI FIFOs other than their defaults, less than 8 switches, LEDs or SPI data pads, and the board targets. How to run the targets or a list of scenarios, and the CI: [verification flow](https://github.com/deuskane/asylum-project/blob/main/doc/verification.md).
 
 ## Dependencies and Related IPs
 

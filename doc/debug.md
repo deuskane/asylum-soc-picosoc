@@ -287,7 +287,7 @@ buses of the user CPU of the cluster 0, after the compare or the vote.
 | `HWLA_LINK` | Path | Time for a capture of 12288 bytes |
 |-------------|------|-----------------------------------|
 | `"uart"` | `debug_uart_tx_o`, and the TX pad in mode `01`, at `HWLA_BAUD_RATE` | 12.8 s at 9600 baud, 1.1 s at 115200 baud |
-| `"jtag"` | A TAP of the JTAG chain. The capture waits in the HWLA until it is read | Less than 1 s of scans in mode `10` at 1 MHz, about 10 minutes in mode `11` at 9600 baud (estimated) |
+| `"jtag"` | A TAP of the JTAG chain. The capture waits in the HWLA until it is read | In mode `10` at 1 MHz, less than 1 s of scans, plus one USB exchange per byte. In mode `11` at 9600 baud, about 10 minutes (estimated) |
 
 12288 bytes are 1024 samples of WardRV with a timestamp of 16 bits (12 bytes each). A sample of
 OpenBlaze8 has 10 bytes.
