@@ -299,6 +299,8 @@ The 4 pads of the user UART have 4 functions, chosen by `debug_mux_sel_i`. One 3
 
 Pads, JTAG chain, logic analyzer, OpenOCD and GDB on the board: [doc/debug.md](doc/debug.md).
 
+![JTAG Chain](doc/picosoc-jtag.png)
+
 ## Memory Map
 
 The bus has 8-bit addresses and 8-bit data. The names are the ones of the C headers [addrmap_user.h](esw/include/addrmap_user.h) and [addrmap_supervisor.h](esw/include/addrmap_supervisor.h). The base addresses are set in [hdl/PicoSoC_pkg.vhd](hdl/PicoSoC_pkg.vhd).
