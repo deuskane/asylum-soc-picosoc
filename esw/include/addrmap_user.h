@@ -20,6 +20,7 @@
 // 2026-11-21  1.5      mrosiere Add I2C
 // 2026-11-21  1.6      mrosiere Add PWM
 // 2027-01-01  1.7      mrosiere I2C at 0x38 (8 addresses, sbi_I2C 3.0.0)
+//                               Add GIC_SPI_MSK and GIC_I2C_MSK
 //-----------------------------------------------------------------------------
 
 #ifndef _addrmap_user_h_
@@ -68,5 +69,7 @@
 #define GIC_MAILBOX0_MSK    0x08 // Data available in the mailbox fifo0
 #define GIC_MAILBOX1_MSK    0x10 // Data available in the mailbox fifo1
 #define GIC_SWITCH_MSK      0x20 // Edge on a switch (isr of the SWITCH GPIO)
+#define GIC_SPI_MSK         0x40
+#define GIC_I2C_MSK         0x80
 
 #endif

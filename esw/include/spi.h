@@ -13,6 +13,7 @@
 // Date        Version  Author   Description
 // 2025-06-14  1.0      mrosiere Created
 // 2026-06-26  1.1      mrosiere Use include from regtool
+// 2027-01-01  1.2      mrosiere Interrupt sources (sbi_SPI 4.0.0)
 //-----------------------------------------------------------------------------
 
 #ifndef _spi_h_
@@ -35,6 +36,14 @@
 #define SPI_LOOPBACK_DISABLE      0
 #define SPI_LAST                  1
 #define SPI_CONTINUE              0
+
+// Interrupt sources (bits of isr / imr)
+// Bits 3:0 are levels (FIFO state), bit 4 is an event (write 1 in isr to clear)
+#define SPI_IT_DONE_MSK           0x10 // End of the transaction (CS# high, no command left)
+#define SPI_IT_RX_FULL_MSK        0x08 // RX FIFO full
+#define SPI_IT_RX_EMPTY_B_MSK     0x04 // RX FIFO not empty
+#define SPI_IT_TX_FULL_MSK        0x02 // TX FIFO full
+#define SPI_IT_TX_EMPTY_MSK       0x01 // TX FIFO empty
 
 #ifdef HAVE_SPI
 
