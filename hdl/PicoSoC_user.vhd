@@ -53,6 +53,7 @@
 -- 2026-12-17  3.21     mrosiere JTAG chain with jtag_chain_ini and
 --                               jtag_chain_tgt of jtag_pkg
 -- 2027-01-01  3.22     mrosiere Debug record : cpu_drdata at 0 out of a read
+-- 2027-01-01  3.23     mrosiere SPI with 4 chip selects : CS# 0 only
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -293,6 +294,10 @@ architecture rtl of PicoSoC_user is
   signal   timer_disable              : std_logic;
   signal   timer_clear                : std_logic;
   signal   timer_it                   : std_logic;
+
+  -- SPI
+  signal   spi_cs_b                   : std_logic_vector(4-1 downto 0);
+  signal   spi_cs_b_oe                : std_logic_vector(4-1 downto 0);
 
   -- I2C : SCL at 100 kHz after reset, a quarter of the SCL period is
   -- (prescaler+1) cycles of clk
@@ -643,12 +648,16 @@ begin  -- architecture rtl
     ,sbi_tgt_o            => icn2_sbi_tgts(ICN2_TARGET_SPI)   
     ,sclk_o               => spi_sclk_o   
     ,sclk_oe_o            => spi_sclk_oe_o
-    ,cs_b_o               => spi_cs_b_o   
-    ,cs_b_oe_o            => spi_cs_b_oe_o
+    ,cs_b_o               => spi_cs_b
+    ,cs_b_oe_o            => spi_cs_b_oe
     ,io_o                 => spi_io_o
     ,io_i                 => spi_io_i
     ,io_oe_o              => spi_io_oe_o
      );
+
+  -- One chip select pad : CS# 0
+  spi_cs_b_o    <= spi_cs_b   (0);
+  spi_cs_b_oe_o <= spi_cs_b_oe(0);
 
   -----------------------------------------------------------------------------
   -- Timer
