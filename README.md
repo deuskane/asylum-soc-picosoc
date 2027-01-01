@@ -222,7 +222,7 @@ The names of the targets give the configuration:
 | `syn_soc4_ng_medium` | `PicoSoC_top`, `USER_SAFETY = "tmr"`, `DEBUG_ENABLE = false`, NG-MEDIUM generics | speed<br>area | 513754<br>499431 | 136.87<br>133.05 | 195.4<br>120.7 |
 | `syn_wardrv_soc1` | `PicoSoC_top`, `CPU_MODEL = "WardRV_fsm"`, `SUPERVISOR = false`, `USER_SAFETY = "none"`, `USER_FAULT_INJECTION = false`, `DEBUG_ENABLE = false` | speed<br>area | 175243<br>171193 | 46.69<br>45.61 | 171.8<br>116.7 |
 | `syn_wardrv_soc4_ng_medium` | `PicoSoC_top`, `CPU_MODEL = "WardRV_fsm"`, `USER_SAFETY = "tmr"`, `DEBUG_ENABLE = false`, NG-MEDIUM generics | speed<br>area | 415606<br>403462 | 110.72<br>107.49 | 163.2<br>115.6 |
-| `syn_wardrv_soc4_ng_medium_debug` | `PicoSoC_top`, `CPU_MODEL = "WardRV_fsm"`, `USER_SAFETY = "tmr"`, `USER_CPU_DEBUG_ENABLE = true`, `SUPERVISOR_CPU_DEBUG_ENABLE = true`, NG-MEDIUM generics | speed<br>area | 4006216<br>3766617 | 1067.30<br>1003.47 | 167.7<br>124.9 |
+| `syn_wardrv_soc4_ng_medium_debug` | `PicoSoC_top`, `CPU_MODEL = "WardRV_fsm"`, `USER_SAFETY = "tmr"`, `USER_CPU_DEBUG_ENABLE = true`, `SUPERVISOR_CPU_DEBUG_ENABLE = true`, NG-MEDIUM generics | speed<br>area | 4377435<br>4071628 | 1166.20<br>1084.73 | 157.6<br>133.1 |
 
 **Lattice ECP5, version 4.10.2**
 
@@ -234,7 +234,7 @@ The names of the targets give the configuration:
 | `syn_wardrv_soc4_ng_medium` | `PicoSoC_top`, `CPU_MODEL = "WardRV_fsm"`, `USER_SAFETY = "tmr"`, `DEBUG_ENABLE = false`, NG-MEDIUM generics | speed<br>area | 10362<br>8765 | 2315<br>2315 | 134<br>134 | 178<br>178 | 2356<br>846 | 4<br>4 | 0<br>0 | 65.4<br>49.3 |
 | `syn_wardrv_soc4_ng_medium_debug` | `PicoSoC_top`, `CPU_MODEL = "WardRV_fsm"`, `USER_SAFETY = "tmr"`, `USER_CPU_DEBUG_ENABLE = true`, `SUPERVISOR_CPU_DEBUG_ENABLE = true`, NG-MEDIUM generics | speed<br>area | 20776<br>16751 | 5012<br>5012 | 372<br>372 | 186<br>186 | 5448<br>1373 | 9<br>9 | 0<br>0 | 57.1<br>44.6 |
 
-[How the figures are measured](https://github.com/deuskane/asylum-project/blob/main/doc/resources.md). NG-MEDIUM generics: the ones of the [board targets](boards/README.md#configuration-of-the-board-targets). In sky130 the ROMs, the RAMs and the capture memory of the HWLA (1024 samples in the last row) become flip-flops and logic: they are most of the area.
+[How the figures are measured](https://github.com/deuskane/asylum-project/blob/main/doc/resources.md). NG-MEDIUM generics: the ones of the [board targets](boards/README.md#configuration-of-the-board-targets). In sky130 the ROMs, the RAMs and the capture memory of the HWLA (1024 samples in the last row) become flip-flops and logic: they are most of the area. In the last row, the capture memory is 1012 kGE (speed) and 935 kGE (area), and the rest of the SoC is 154 kGE and 149 kGE.
 
 ## Theory of Operation
 
