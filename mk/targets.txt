@@ -4,6 +4,7 @@ _sim_soc3_wardrv_fsm_fault_c_user_uart_jtag                     : Simulation of 
 _sim_soc4_openblaze8_fault_c_user                               : Simulation of the test esw/demo/user.c                - With    Supervisor, Safety TMR      , With    Fault Injection, build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (one scenario per target sim_soc4_openblaze8_fault_c_user_<test>)
 _sim_soc4_openblaze8_fault_c_user_modbus_rtu                    : Simulation of the test esw/protocol/user_modbus_rtu.c - With    Supervisor, Safety TMR      , With    Fault Injection, build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (one scenario per target sim_soc4_openblaze8_fault_c_user_modbus_rtu_<test>)
 _sim_tap                                                        : Testbench of PicoSoC_tap (injection / status TAP) alone, build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (one scenario per target sim_tap_<test>)
+_syn_wardrv_soc4_ng_medium_debug                                : Synthesis (sky130, ECP5) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics, HWLA, JTAG injection / status TAP and both CPU debuggers
 default                                                         : Default Target (DON'T RUN)
 emu_ng_medium_soc1_openblaze8                                   : NanoXplore NG_MEDIUM Board of the test esw/demo/user.c                - Without Supervisor, Safety None     , Without Fault Injection
 emu_ng_medium_soc1_openblaze8_modbus_rtu                        : NanoXplore NG_MEDIUM Board of the test esw/protocol/user_modbus_rtu.c - Without Supervisor, Safety None     , Without Fault Injection
@@ -155,5 +156,4 @@ syn_soc1                                                        : Synthesis (sky
 syn_soc4_ng_medium                                              : Synthesis (sky130, ECP5) of PicoSoC_top, OpenBlaze8, soc4 (supervisor, TMR) with the NG-MEDIUM generics
 syn_wardrv_soc1                                                 : Synthesis (sky130, ECP5) of PicoSoC_top, WardRV_fsm, soc1 (no supervisor, no safety)
 syn_wardrv_soc4_ng_medium                                       : Synthesis (sky130, ECP5) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics
-syn_wardrv_soc4_ng_medium_debug                                 : Synthesis (sky130, ECP5) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics, HWLA, JTAG injection / status TAP and both CPU debuggers
 

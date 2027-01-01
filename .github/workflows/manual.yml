@@ -1,0 +1,17 @@
+name: Manual target
+
+# One target on demand (Actions, Manual target, Run workflow) : the targets
+# named _* are not in ci.yml, e.g. a synthesis too long for every push
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target of mk/targets.txt
+        required: true
+        default: _syn_wardrv_soc4_ng_medium_debug
+
+jobs:
+  manual:
+    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
+    with:
+      name: ${{ inputs.target }}

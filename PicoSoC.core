@@ -1184,7 +1184,7 @@ targets:
       - USER_SPI_NB_IO=2
 
   #---------------------------------------
-  syn_wardrv_soc4_ng_medium_debug :
+  _syn_wardrv_soc4_ng_medium_debug :
   #---------------------------------------
     << : *syn_wardrv
     description     : Synthesis (sky130, ECP5) of PicoSoC_top, WardRV_fsm, soc4 (supervisor, TMR) with the NG-MEDIUM generics, HWLA, JTAG injection / status TAP and both CPU debuggers
