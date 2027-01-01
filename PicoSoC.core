@@ -785,7 +785,7 @@ filesets:
       - ">=asylum:system:GIC:2.0.0"
       - ">=asylum:system:spinlock:1.0.0"
       - ">=asylum:system:mailbox:1.1.0"
-      - ">=asylum:communication:I2C:2.0.0" # FIFO depth minimum 1
+      - ">=asylum:communication:I2C:3.0.0" # isr, imr, it_o
       - ">=asylum:component:PWM:1.0.0"
       - ">=asylum:debug:HWLA:3.1.0" # hwla2vcd.py --signal, copied to hwla/
       - ">=asylum:debug:jtag:1.4.0" # jtag_chain_ini, jtag_chain_tgt

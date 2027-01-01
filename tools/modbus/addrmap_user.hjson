@@ -44,12 +44,12 @@
     base : 0x28
   }
   {
-    name : "i2c"
-    base : 0x30
-  }
-  {
     name : "pwm"
     base : 0x34
+  }
+  {
+    name : "i2c"
+    base : 0x38
   }
   {
     name : "ram2"

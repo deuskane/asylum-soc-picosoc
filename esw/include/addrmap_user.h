@@ -19,6 +19,7 @@
 // 2026-11-21  1.4      mrosiere Add GIC_SWITCH_MSK
 // 2026-11-21  1.5      mrosiere Add I2C
 // 2026-11-21  1.6      mrosiere Add PWM
+// 2027-01-01  1.7      mrosiere I2C at 0x38 (8 addresses, sbi_I2C 3.0.0)
 //-----------------------------------------------------------------------------
 
 #ifndef _addrmap_user_h_
@@ -53,8 +54,8 @@
 #define SPI                 0x18
 #define UART                0x20
 #define TIMER               0x28
-#define I2C                 0x30
 #define PWM                 0x34
+#define I2C                 0x38
 #define RAM_GLO             0x40
 #define RAM_LOC             0x80
 
