@@ -259,9 +259,11 @@ CAPI=2:
 # 2027-01-01  4.10.3   mrosiere cpu_wrapper : ports of the harts of WardRV_debug
 #                               are arrays (NB_HART), WardRV >= 1.8.16 ; HWLA
 #                               probe drdata at 0 out of a read
+# 2027-01-01  4.10.4   mrosiere asylum:communication:SPI 4.0.0 : 4 chip selects,
+#                               CS# 0 only on the pads ; 8 addresses (0x18-0x1F)
 #-----------------------------------------------------------------------------
 
-name        : asylum:soc:PicoSoC:4.10.3
+name        : asylum:soc:PicoSoC:4.10.4
 description : SoC with OpenBlaze8/WardRV, switch, led, UART, SPI, I2C, PWM, GIC, Timer, RAM, CRC, Spinlock and Mailbox
 
 #=========================================
@@ -778,7 +780,7 @@ filesets:
       - ">=asylum:component:GPIO:1.0.0"
       - ">=asylum:component:crc:1.0.0"
       - ">=asylum:communication:uart:4.0.0" # uart_core ; FIFO depth minimum 1
-      - ">=asylum:communication:SPI:3.0.0" # FIFO depth minimum 1
+      - ">=asylum:communication:SPI:4.0.0" # 4 chip selects
       - ">=asylum:infrastructure:icn:1.0.0"
       - ">=asylum:system:GIC:2.0.0"
       - ">=asylum:system:spinlock:1.0.0"

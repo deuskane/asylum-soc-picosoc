@@ -316,7 +316,7 @@ User SoC:
 | `0x0C`-`0x0F` | `LED1` | GPIO of `led1_o` | [GPIO](https://github.com/deuskane/asylum-component-gpio#registers) |
 | `0x10`-`0x13` | `CRC` | CRC16, polynomial `0xA001`, LSB first (Modbus) | [CRC](https://github.com/deuskane/asylum-component-crc#registers) |
 | `0x14`-`0x17` | `MAILBOX` | Mailbox, 2 channels | [Mailbox](https://github.com/deuskane/asylum-system-mailbox#registers) |
-| `0x18`-`0x1B` | `SPI` | SPI master | [SPI](https://github.com/deuskane/asylum-communication-spi#registers) |
+| `0x18`-`0x1F` | `SPI` | SPI master, CS# 0 only | [SPI](https://github.com/deuskane/asylum-communication-spi#registers) |
 | `0x20`-`0x27` | `UART` | UART | [UART](https://github.com/deuskane/asylum-communication-uart#registers) |
 | `0x28`-`0x2F` | `TIMER` | Timer, 32 bits | [Timer](https://github.com/deuskane/asylum-component-timer#registers) |
 | `0x30`-`0x33` | `I2C` | I2C master and slave, SCL at 100 kHz after the reset | [I2C](https://github.com/deuskane/asylum-communication-i2c#registers) |
@@ -324,7 +324,7 @@ User SoC:
 | `0x40`-`0x7F` | `RAM_GLO` | RAM2, shared, `USER_RAM2_DEPTH` bytes | |
 | `0x80`-`0xFF` | `RAM_LOC` | RAM1, one per cluster, `USER_RAM1_DEPTH` bytes | |
 
-`0x1C`-`0x1F` and `0x38`-`0x3F` are not used: a write is ignored, a read returns 0.
+`0x38`-`0x3F` is not used: a write is ignored, a read returns 0.
 
 Interrupt sources of the user GIC, the same for every cluster:
 
@@ -432,7 +432,7 @@ Not simulated: `USER_ICN_TARGET_SEL = "mux"`, `USER_ICN_MASTER_SEL = "roundrobin
 | `asylum:component:fifo` (>= 1.0.0) | [asylum-component-fifo](https://github.com/deuskane/asylum-component-fifo) | FIFOs of the peripherals |
 | `asylum:component:clock_divider` (>= 1.0.0) | [asylum-component-clock_divider](https://github.com/deuskane/asylum-component-clock_divider) | Clock of the SoC |
 | `asylum:communication:uart` (>= 4.0.0) | [asylum-communication-uart](https://github.com/deuskane/asylum-communication-uart) | User UART, UART of the HWLA, JTAG over the UART |
-| `asylum:communication:SPI` (>= 3.0.0) | [asylum-communication-spi](https://github.com/deuskane/asylum-communication-spi) | SPI master |
+| `asylum:communication:SPI` (>= 4.0.0) | [asylum-communication-spi](https://github.com/deuskane/asylum-communication-spi) | SPI master |
 | `asylum:communication:I2C` (>= 2.0.0) | [asylum-communication-i2c](https://github.com/deuskane/asylum-communication-i2c) | I2C master and slave |
 | `asylum:debug:jtag` (>= 1.4.0) | [asylum-debug-jtag](https://github.com/deuskane/asylum-debug-jtag) | TAPs, pad multiplexer, JTAG over the UART |
 | `asylum:debug:HWLA` (>= 3.1.0) | [asylum-debug-hwla](https://github.com/deuskane/asylum-debug-hwla) | Logic analyzer, and `hwla2vcd.py` to read its captures |
