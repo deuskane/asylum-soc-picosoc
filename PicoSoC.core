@@ -469,6 +469,24 @@ generate:
       cflags       : -Dpicoblaze -Iesw/include --verbose --all-callee-saves -DHAVE_UART -DCLOCK_FREQ=12500000 -DBAUD_RATE=921600
       logical_name : asylum
 
+  gen_picoblaze3_user_test_spi_it :
+    generator : pbcc_gen
+    parameters :
+      file         : esw/test/test_spi_it.c
+      type         : c
+      entity       : ROM_user
+      cflags       : -Dpicoblaze -Iesw/include --verbose --all-callee-saves -DHAVE_UART -DCLOCK_FREQ=12500000 -DBAUD_RATE=921600 -DHAVE_SPI
+      logical_name : asylum
+
+  gen_picoblaze3_user_test_i2c_it :
+    generator : pbcc_gen
+    parameters :
+      file         : esw/test/test_i2c_it.c
+      type         : c
+      entity       : ROM_user
+      cflags       : -Dpicoblaze -Iesw/include --verbose --all-callee-saves -DHAVE_UART -DCLOCK_FREQ=12500000 -DBAUD_RATE=921600
+      logical_name : asylum
+
   gen_picoblaze3_supervisor_c :
     generator : pbcc_gen
     parameters :
@@ -712,6 +730,24 @@ generate:
       cflags       : -Iesw/include --verbose -DHAVE_UART -DCLOCK_FREQ=12500000 -DBAUD_RATE=921600
       logical_name : asylum
 
+  gen_rv32i_user_test_spi_it :
+    generator : rvcc_gen
+    parameters :
+      file         : esw/test/test_spi_it.c
+      type         : c
+      entity       : ROM_user
+      cflags       : -Iesw/include --verbose -DHAVE_UART -DCLOCK_FREQ=12500000 -DBAUD_RATE=921600 -DHAVE_SPI
+      logical_name : asylum
+
+  gen_rv32i_user_test_i2c_it :
+    generator : rvcc_gen
+    parameters :
+      file         : esw/test/test_i2c_it.c
+      type         : c
+      entity       : ROM_user
+      cflags       : -Iesw/include --verbose -DHAVE_UART -DCLOCK_FREQ=12500000 -DBAUD_RATE=921600
+      logical_name : asylum
+
   gen_rv32i_supervisor_c :
     generator : rvcc_gen
     parameters :
@@ -832,6 +868,7 @@ filesets:
       - sim/picosoc/tb_PicoSoC_test_gic_pkg.vhd
       - sim/picosoc/tb_PicoSoC_test_mailbox_pkg.vhd
       - sim/picosoc/tb_PicoSoC_test_i2c_pkg.vhd
+      - sim/picosoc/tb_PicoSoC_test_i2c_it_pkg.vhd
       - sim/picosoc/tb_PicoSoC_test_pwm_pkg.vhd
       - sim/picosoc/tb_PicoSoC_tests_pkg.vhd
       - sim/picosoc/tb_PicoSoC.vhd
@@ -3651,6 +3688,58 @@ targets:
       - SPI_MODEL=none
       - FIRMWARE=test_pwm
       - TESTS_LIST=test_pwm
+
+  #---------------------------------------
+  sim_soc1_wardrv_fsm_c_test_spi_it:
+  #---------------------------------------
+    << : *sim
+    description       : Integration test esw/test/test_spi_it.c - SPI interrupt through the GIC, read of the SPI flash model by interrupt
+    generate          : [gen_rv32i_user_test_spi_it,gen_rv32i_supervisor_c_dummy]
+    parameters        : *cfg_soc1_wardrv_fsm
+    parameters_append :
+      - TB_WATCHDOG=200000
+      - SPI_MODEL=m25p40
+      - FIRMWARE=test_spi_it
+      - TESTS_LIST=test_spi_it
+
+  #---------------------------------------
+  sim_soc1_openblaze8_c_test_spi_it:
+  #---------------------------------------
+    << : *sim
+    description       : Integration test esw/test/test_spi_it.c - SPI interrupt through the GIC, read of the SPI flash model by interrupt
+    generate          : [gen_picoblaze3_user_test_spi_it,gen_picoblaze3_supervisor_c_dummy]
+    parameters        : *cfg_soc1_openblaze8
+    parameters_append :
+      - TB_WATCHDOG=200000
+      - SPI_MODEL=m25p40
+      - FIRMWARE=test_spi_it
+      - TESTS_LIST=test_spi_it
+
+  #---------------------------------------
+  sim_soc1_wardrv_fsm_c_test_i2c_it:
+  #---------------------------------------
+    << : *sim
+    description       : Integration test esw/test/test_i2c_it.c - I2C interrupt through the GIC, master (end, NACK) and slave (data, addressed, end) with the I2C BFM
+    generate          : [gen_rv32i_user_test_i2c_it,gen_rv32i_supervisor_c_dummy]
+    parameters        : *cfg_soc1_wardrv_fsm
+    parameters_append :
+      - TB_WATCHDOG=200000
+      - SPI_MODEL=none
+      - FIRMWARE=test_i2c_it
+      - TESTS_LIST=test_i2c_it
+
+  #---------------------------------------
+  sim_soc1_openblaze8_c_test_i2c_it:
+  #---------------------------------------
+    << : *sim
+    description       : Integration test esw/test/test_i2c_it.c - I2C interrupt through the GIC, master (end, NACK) and slave (data, addressed, end) with the I2C BFM
+    generate          : [gen_picoblaze3_user_test_i2c_it,gen_picoblaze3_supervisor_c_dummy]
+    parameters        : *cfg_soc1_openblaze8
+    parameters_append :
+      - TB_WATCHDOG=200000
+      - SPI_MODEL=none
+      - FIRMWARE=test_i2c_it
+      - TESTS_LIST=test_i2c_it
 
 #=========================================
 scripts:
