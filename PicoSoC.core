@@ -261,9 +261,13 @@ CAPI=2:
 #                               probe drdata at 0 out of a read
 # 2027-01-01  4.10.4   mrosiere asylum:communication:SPI 4.0.0 : 4 chip selects,
 #                               CS# 0 only on the pads ; 8 addresses (0x18-0x1F)
+# 2027-01-01  4.11.0   mrosiere asylum:communication:I2C 3.0.0 : 8 addresses, moved
+#                               from 0x30 to 0x38 ; interrupts of the SPI and of the
+#                               I2C, user GIC sources 6 and 7 ; tb : test_spi_it,
+#                               test_i2c_it
 #-----------------------------------------------------------------------------
 
-name        : asylum:soc:PicoSoC:4.10.4
+name        : asylum:soc:PicoSoC:4.11.0
 description : SoC with OpenBlaze8/WardRV, switch, led, UART, SPI, I2C, PWM, GIC, Timer, RAM, CRC, Spinlock and Mailbox
 
 #=========================================
