@@ -52,6 +52,7 @@
 --                               UART, SPI and I2C IPs)
 -- 2026-12-17  3.21     mrosiere JTAG chain with jtag_chain_ini and
 --                               jtag_chain_tgt of jtag_pkg
+-- 2027-01-01  3.22     mrosiere Debug record : cpu_drdata at 0 out of a read
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -381,7 +382,9 @@ begin  -- architecture rtl
       debug_o.cpu_dwe     <= cpu_sbi_ini.we                   ;
       debug_o.cpu_daddr   <= cpu_sbi_ini.addr                 ;
       debug_o.cpu_dwdata  <= cpu_sbi_ini.wdata                ;
-      debug_o.cpu_drdata  <= cpu_sbi_tgt.rdata                ;
+      -- Read data at 0 out of a read : the ICN answers on the address alone,
+      -- a RAM word never written is 'U' in simulation
+      debug_o.cpu_drdata  <= cpu_sbi_tgt.rdata and (cpu_sbi_ini.cs and cpu_sbi_ini.re and cpu_sbi_tgt.ready);
       debug_o.cpu_dready  <= cpu_sbi_tgt.ready                ;
     end generate;
 

@@ -257,7 +257,8 @@ CAPI=2:
 #                               (bits 15 / 16 / 17, were 7 / 8 / 9 : the error
 #                               was masked with a core of 3 cycles per instruction)
 # 2027-01-01  4.10.3   mrosiere cpu_wrapper : ports of the harts of WardRV_debug
-#                               are arrays (NB_HART), WardRV >= 1.8.16
+#                               are arrays (NB_HART), WardRV >= 1.8.16 ; HWLA
+#                               probe drdata at 0 out of a read
 #-----------------------------------------------------------------------------
 
 name        : asylum:soc:PicoSoC:4.10.3
