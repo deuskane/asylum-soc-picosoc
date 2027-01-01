@@ -31,6 +31,8 @@
 --                               hardened CPU)
 -- 2026-11-28  1.3      mrosiere inject_i of 4 bits (bit 3 : e.g. the register
 --                               file)
+-- 2027-01-01  1.4      mrosiere WardRV_debug : element 0 of the ports of the harts
+--                               (NB_HART = 1)
 -------------------------------------------------------------------------------
 
 library IEEE;
@@ -175,10 +177,10 @@ begin
         jtag_tgt_o           => jtag_tgt_o,
         clk_i                => clk_i,
         arst_b_i             => dbg_arst_b_i,
-        hart_rst_b_i         => arst_b_i,
-        dbg_hart_req_o       => dbg_hart_req,
-        dbg_mem_ini_i        => dbg_mem_ini,
-        dbg_mem_tgt_o        => dbg_mem_tgt,
+        hart_rst_b_i(0)      => arst_b_i,
+        dbg_hart_req_o(0)    => dbg_hart_req,
+        dbg_mem_ini_i(0)     => dbg_mem_ini,
+        dbg_mem_tgt_o(0)     => dbg_mem_tgt,
         ndmreset_o           => ndmreset_o,
         sba_dmem_ini_o       => open
       );
