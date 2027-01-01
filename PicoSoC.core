@@ -256,9 +256,12 @@ CAPI=2:
 # 2026-12-19  4.10.2   mrosiere cpu_safety : SEU_BIT of WardRV on the rs1 field
 #                               (bits 15 / 16 / 17, were 7 / 8 / 9 : the error
 #                               was masked with a core of 3 cycles per instruction)
+# 2027-01-01  4.10.3   mrosiere cpu_wrapper : ports of the harts of WardRV_debug
+#                               are arrays (NB_HART), WardRV >= 1.8.16 ; HWLA
+#                               probe drdata at 0 out of a read
 #-----------------------------------------------------------------------------
 
-name        : asylum:soc:PicoSoC:4.10.2
+name        : asylum:soc:PicoSoC:4.10.3
 description : SoC with OpenBlaze8/WardRV, switch, led, UART, SPI, I2C, PWM, GIC, Timer, RAM, CRC, Spinlock and Mailbox
 
 #=========================================
@@ -788,7 +791,7 @@ filesets:
       - ">=asylum:component:timer:2.0.0"
       - ">=asylum:component:ram:1.2.0"
       - ">=asylum:processor:OpenBlaze8:2.1.0" # memories with a random initial content in simulation
-      - ">=asylum:processor:WardRV:1.2.0"
+      - ">=asylum:processor:WardRV:1.8.16"
       
   #---------------------------------------
   files_sim:

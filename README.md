@@ -419,7 +419,7 @@ Not simulated: `USER_ICN_TARGET_SEL = "mux"`, `USER_ICN_MASTER_SEL = "roundrobin
 | Core | Repository | Purpose |
 |------|------------|---------|
 | `asylum:processor:OpenBlaze8` (>= 2.1.0) | [asylum-processor-OpenBlaze8](https://github.com/deuskane/asylum-processor-OpenBlaze8) | 8-bit CPU |
-| `asylum:processor:WardRV` (>= 1.2.0, >= 1.5.0 for the co-simulation) | [asylum-processor-WardRV](https://github.com/deuskane/asylum-processor-WardRV) | 32-bit CPU and its debug unit, GDB helpers of the co-simulation |
+| `asylum:processor:WardRV` (>= 1.8.16) | [asylum-processor-WardRV](https://github.com/deuskane/asylum-processor-WardRV) | 32-bit CPU and its debug unit, GDB helpers of the co-simulation |
 | `asylum:infrastructure:icn` (>= 1.0.0) | [asylum-infrastructure_icn](https://github.com/deuskane/asylum-infrastructure_icn) | Interconnects |
 | `asylum:system:GIC` (>= 2.0.0) | [asylum-system-gic](https://github.com/deuskane/asylum-system-gic) | Interrupt controllers |
 | `asylum:system:spinlock` (>= 1.0.0) | [asylum-system-spinlock](https://github.com/deuskane/asylum-system-spinlock) | Spinlock |

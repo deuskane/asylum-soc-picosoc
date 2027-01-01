@@ -276,7 +276,7 @@ buses of the user CPU of the cluster 0, after the compare or the vote.
 |------|--------|--------|
 | `dcs`, `dre`, `dwe`, `dready` | 0, 1, 2, 3 | Data bus: select, read, write, ready |
 | `daddr` | 11:4 | Address of the data bus |
-| `dwdata`, `drdata` | 19:12, 27:20 | Data written, data read |
+| `dwdata`, `drdata` | 19:12, 27:20 | Data written, data read (0 out of a read) |
 | `ics` | 28 | Instruction read. The instruction comes in the next cycle |
 | `iaddr` | 38:29 | Address of the instruction, in words |
 | `idata` | 56:39 (OpenBlaze8), 70:39 (WardRV) | Instruction |
