@@ -21,6 +21,7 @@
 // Date        Version  Author   Description
 // 2026-11-21  1.0      mrosiere Created
 // 2026-12-08  1.1      mrosiere FIFOs of depth 1 at least (sbi_I2C 2.0.0)
+// 2027-01-01  1.2      mrosiere Interrupt sources (sbi_I2C 3.0.0)
 //-----------------------------------------------------------------------------
 
 #ifndef _i2c_h_
@@ -47,6 +48,17 @@
 #define I2C_STATUS_RX_EMPTY_MSK (1<<I2C_STATUS_RX_EMPTY)
 #define I2C_STATUS_SLAVE_ADDRESSED_MSK (1<<I2C_STATUS_SLAVE_ADDRESSED)
 #define I2C_STATUS_SLAVE_READ_MSK      (1<<I2C_STATUS_SLAVE_READ)
+
+// Interrupt sources (bits of isr / imr)
+// Bits 3:0 are levels (FIFO state), bits 7:4 are events (write 1 in isr to clear)
+#define I2C_IT_SLAVE_END_MSK   0x80 // End of a slave transfer
+#define I2C_IT_SLAVE_MSK       0x40 // Slave addressed
+#define I2C_IT_NACK_MSK        0x20 // NACK received by the master
+#define I2C_IT_DONE_MSK        0x10 // End of the master commands
+#define I2C_IT_RX_FULL_MSK     0x08 // RX FIFO full
+#define I2C_IT_RX_EMPTY_B_MSK  0x04 // RX FIFO not empty
+#define I2C_IT_TX_FULL_MSK     0x02 // TX FIFO full
+#define I2C_IT_TX_EMPTY_MSK    0x01 // TX FIFO empty
 
 // i2c_setup  : enable the I2C, slave at the 7-bit address _SLAVE_ (0 : no
 //              slave)

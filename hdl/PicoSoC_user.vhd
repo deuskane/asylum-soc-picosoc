@@ -54,6 +54,7 @@
 --                               jtag_chain_tgt of jtag_pkg
 -- 2027-01-01  3.22     mrosiere Debug record : cpu_drdata at 0 out of a read
 -- 2027-01-01  3.23     mrosiere SPI with 4 chip selects : CS# 0 only
+-- 2027-01-01  3.24     mrosiere SPI and I2C as user GIC sources 6 / 7
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -274,6 +275,8 @@ architecture rtl of PicoSoC_user is
   -- UART
   signal   uart_it                    : std_logic;
   signal   switch_it                  : std_logic;
+  signal   spi_it                     : std_logic;
+  signal   i2c_it                     : std_logic;
   
   -- Interruption Vector
   constant GIC_IT_USER                : natural  := PICOSOC_USER_GIC_IT_USER ;
@@ -282,11 +285,13 @@ architecture rtl of PicoSoC_user is
   constant GIC_MAILBOX0               : natural  := PICOSOC_USER_GIC_MAILBOX0;
   constant GIC_MAILBOX1               : natural  := PICOSOC_USER_GIC_MAILBOX1;
   constant GIC_SWITCH                 : natural  := PICOSOC_USER_GIC_SWITCH  ;
+  constant GIC_SPI                    : natural  := PICOSOC_USER_GIC_SPI     ;
+  constant GIC_I2C                    : natural  := PICOSOC_USER_GIC_I2C     ;
 
-  constant GIC_WIDTH                  : positive := 6;
+  constant GIC_WIDTH                  : positive := 8;
 
   -- it_i comes from a pad (push button), asynchronous to clk_i : resynchronize it in the GIC
-  -- UART, Timer, Mailbox and Switch interruptions are already synchronous
+  -- UART, Timer, Mailbox, Switch, SPI and I2C interruptions are already synchronous
   constant GIC_ITS_SYNC_ENABLE        : std_logic_vector(GIC_WIDTH-1 downto 0) := (GIC_IT_USER => '1',
                                                                                    others      => '0');
 
@@ -480,6 +485,8 @@ begin  -- architecture rtl
     gic_it_vector(GIC_MAILBOX0) <= mailbox_it(0);
     gic_it_vector(GIC_MAILBOX1) <= mailbox_it(1);
     gic_it_vector(GIC_SWITCH  ) <= switch_it    ;
+    gic_it_vector(GIC_SPI     ) <= spi_it       ;
+    gic_it_vector(GIC_I2C     ) <= i2c_it       ;
   
     ins_sbi_gic : sbi_GIC
       generic map
@@ -653,6 +660,7 @@ begin  -- architecture rtl
     ,io_o                 => spi_io_o
     ,io_i                 => spi_io_i
     ,io_oe_o              => spi_io_oe_o
+    ,it_o                 => spi_it
      );
 
   -- One chip select pad : CS# 0
@@ -770,6 +778,7 @@ begin  -- architecture rtl
     ,sda_i                => i2c_sda_i
     ,sda_o                => i2c_sda_o
     ,sda_oe_o             => i2c_sda_oe_o
+    ,it_o                 => i2c_it
      );
 
   -----------------------------------------------------------------------------

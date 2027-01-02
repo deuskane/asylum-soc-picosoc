@@ -52,6 +52,7 @@
 -- 2026-11-28  1.18     mrosiere inject_cpu (firmware user_loop : an error
 --                               injected inside the CPU copy 0 through
 --                               INJECT [7:4], the Loop lines go on)
+-- 2027-01-01  1.19     mrosiere test_spi_it, test_i2c_it
 -------------------------------------------------------------------------------
 
 library ieee;
@@ -77,7 +78,7 @@ package tb_PicoSoC_tests_pkg is
 
   -- Integration firmwares (esw/test/test_<ip>.c) : each one is also the name of
   -- the scenario that checks it
-  constant C_INTEGRATION : string := "test_gpio,test_uart,test_spi,test_timer,test_crc,test_spinlock,test_gic,test_ram,test_mailbox,test_i2c,test_pwm";
+  constant C_INTEGRATION : string := "test_gpio,test_uart,test_spi,test_timer,test_crc,test_spinlock,test_gic,test_ram,test_mailbox,test_i2c,test_pwm,test_spi_it,test_i2c_it";
 
   -- Names of the scenarios (valid items of TESTS_LIST)
   constant C_TESTS : string := "switch,it_user,uart,sequence,inject_cpu,fault_lock_step,fault_tmr,fault_diff,hwla,hwla_tap,hello,pad_mux,jtag_chain,jtag_inject,jtag_inject_cpu,jtag_status,jtag_cpu_user,jtag_cpu_supervisor,bitbang_chain,bitbang_inject,bitbang_cpu,jtag_last,jtag_glitch,trap_cpu0,trap_cpu1,trap_reset,trap_tap," & C_INTEGRATION;
@@ -327,6 +328,12 @@ package body tb_PicoSoC_tests_pkg is
     elsif string_eq(name, "test_pwm")
     then
       work.tb_PicoSoC_test_pwm_pkg.run(cfg, clk, switch, led0, pwm, uart_tx);
+    elsif string_eq(name, "test_spi_it")
+    then
+      wait_pass(name, uart_tx, cfg);  -- checked by the firmware with the SPI flash model
+    elsif string_eq(name, "test_i2c_it")
+    then
+      work.tb_PicoSoC_test_i2c_it_pkg.run(cfg, led0, i2c_if, uart_tx);
     else
       alert(TB_ERROR, "Unknown test " & name, C_TB_SCOPE);
     end if;

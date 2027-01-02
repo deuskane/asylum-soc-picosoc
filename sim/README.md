@@ -84,6 +84,8 @@ the debug functions:
 | `test_mailbox` | Mailbox: FIFO flags, then requests and answers between 2 clusters by interrupt |
 | `test_i2c` | I2C: master write and read, NACK, SCL frequency, slave write and read |
 | `test_pwm` | PWM: registers, period and duty cycle on the pin |
+| `test_spi_it` | SPI interrupt: nothing while masked, then a flash read byte by byte, and its end |
+| `test_i2c_it` | I2C interrupt: nothing while masked, then master write, NACK, slave write and read |
 
 [modbus_rtu/tb_PicoSoC_modbus_rtu.vhd](modbus_rtu/tb_PicoSoC_modbus_rtu.vhd) tests `PicoSoC_top` with
 the Modbus RTU server [user_modbus_rtu.c](../esw/protocol/user_modbus_rtu.c). It is the Modbus master

@@ -319,12 +319,12 @@ User SoC:
 | `0x18`-`0x1F` | `SPI` | SPI master, CS# 0 only | [SPI](https://github.com/deuskane/asylum-communication-spi#registers) |
 | `0x20`-`0x27` | `UART` | UART | [UART](https://github.com/deuskane/asylum-communication-uart#registers) |
 | `0x28`-`0x2F` | `TIMER` | Timer, 32 bits | [Timer](https://github.com/deuskane/asylum-component-timer#registers) |
-| `0x30`-`0x33` | `I2C` | I2C master and slave, SCL at 100 kHz after the reset | [I2C](https://github.com/deuskane/asylum-communication-i2c#registers) |
 | `0x34`-`0x37` | `PWM` | PWM | [PWM](https://github.com/deuskane/asylum-component-pwm#registers) |
+| `0x38`-`0x3F` | `I2C` | I2C master and slave, SCL at 100 kHz after the reset | [I2C](https://github.com/deuskane/asylum-communication-i2c#registers) |
 | `0x40`-`0x7F` | `RAM_GLO` | RAM2, shared, `USER_RAM2_DEPTH` bytes | |
 | `0x80`-`0xFF` | `RAM_LOC` | RAM1, one per cluster, `USER_RAM1_DEPTH` bytes | |
 
-`0x38`-`0x3F` is not used: a write is ignored, a read returns 0.
+`0x30`-`0x33` is not used: a write is ignored, a read returns 0.
 
 Interrupt sources of the user GIC, the same for every cluster:
 
@@ -336,6 +336,8 @@ Interrupt sources of the user GIC, the same for every cluster:
 | 3 | `GIC_MAILBOX0_MSK` | Mailbox channel 0 not empty |
 | 4 | `GIC_MAILBOX1_MSK` | Mailbox channel 1 not empty |
 | 5 | `GIC_SWITCH_MSK` | Edge on a switch |
+| 6 | `GIC_SPI_MSK` | SPI |
+| 7 | `GIC_I2C_MSK` | I2C |
 
 Supervisor SoC:
 
@@ -353,8 +355,8 @@ The programs are in [esw/](esw/), and the C drivers in [esw/include/](esw/includ
 1. Include `addrmap_user.h`: it gives the base addresses, the interrupt masks and every driver.
 2. Set the direction of the GPIOs: `gpio_setup(SWITCH, INPUT)`, `gpio_setup(LED0, OUTPUT)`.
 3. Set up the UART: `uart_setup(UART, CLOCK_FREQ, BAUD_RATE, 0)`. Both values come from the options of the generator. Without the option `-DHAVE_UART`, the UART functions do nothing. The driver turns on the flow control: the UART sends only while `uart_cts_b_io` is 0.
-4. Set up the interrupts: clear the old events with `gic_clr`, enable the sources with `gic_it_enable`, then call `interrupt_setup(isr)` and `interrupt_enable()`. The UART, the timer and `SWITCH` have their own mask too: enable the event there with the same macros, for example `gic_it_enable(TIMER, TIMER_IT_DONE_MSK)`.
-5. In the interrupt routine, read `gic_isr`, serve the source, then clear it with `gic_clr`, in the peripheral first, then in the GIC. The received data of the UART and of the mailbox keep the source active: read them before the clear. For `SWITCH` and the timer, clear the event in the peripheral before you serve it: a new event during the service is then not lost.
+4. Set up the interrupts: clear the old events with `gic_clr`, enable the sources with `gic_it_enable`, then call `interrupt_setup(isr)` and `interrupt_enable()`. The UART, the timer, `SWITCH`, the SPI and the I2C have their own mask too: enable the event there with the same macros, for example `gic_it_enable(TIMER, TIMER_IT_DONE_MSK)`.
+5. In the interrupt routine, read `gic_isr`, serve the source, then clear it with `gic_clr`, in the peripheral first, then in the GIC. The received data of the UART, the SPI, the I2C and the mailbox keep the source active: read them before the clear. For `SWITCH`, the timer and the events of the SPI and the I2C, clear the event in the peripheral before you serve it: a new event during the service is then not lost.
 
 > [!IMPORTANT]
 > Clear a GIC source before you enable it: the GIC also records the events of the masked sources.
@@ -433,7 +435,7 @@ Not simulated: `USER_ICN_TARGET_SEL = "mux"`, `USER_ICN_MASTER_SEL = "roundrobin
 | `asylum:component:clock_divider` (>= 1.0.0) | [asylum-component-clock_divider](https://github.com/deuskane/asylum-component-clock_divider) | Clock of the SoC |
 | `asylum:communication:uart` (>= 4.0.0) | [asylum-communication-uart](https://github.com/deuskane/asylum-communication-uart) | User UART, UART of the HWLA, JTAG over the UART |
 | `asylum:communication:SPI` (>= 4.0.0) | [asylum-communication-spi](https://github.com/deuskane/asylum-communication-spi) | SPI master |
-| `asylum:communication:I2C` (>= 2.0.0) | [asylum-communication-i2c](https://github.com/deuskane/asylum-communication-i2c) | I2C master and slave |
+| `asylum:communication:I2C` (>= 3.0.0) | [asylum-communication-i2c](https://github.com/deuskane/asylum-communication-i2c) | I2C master and slave |
 | `asylum:debug:jtag` (>= 1.4.0) | [asylum-debug-jtag](https://github.com/deuskane/asylum-debug-jtag) | TAPs, pad multiplexer, JTAG over the UART |
 | `asylum:debug:HWLA` (>= 3.1.0) | [asylum-debug-hwla](https://github.com/deuskane/asylum-debug-hwla) | Logic analyzer, and `hwla2vcd.py` to read its captures |
 | `asylum:target:techmap` (>= 1.0.0) | [asylum-target-techmap](https://github.com/deuskane/asylum-target-techmap) | Synchronizers and pad buffers |

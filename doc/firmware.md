@@ -115,6 +115,8 @@ one has its scenario in the [simulation](../sim/README.md#scenarios).
 | [test_ram.c](../esw/test/test_ram.c) | RAM1, RAM2 and the unused addresses (WardRV) |
 | [test_i2c.c](../esw/test/test_i2c.c) | Master write and read, address without slave, then slave |
 | [test_pwm.c](../esw/test/test_pwm.c) | Prescaler, period, duty cycle |
+| [test_spi_it.c](../esw/test/test_spi_it.c) | Read of a flash by interrupt |
+| [test_i2c_it.c](../esw/test/test_i2c_it.c) | Master and slave by interrupt: end of the commands, NACK, bytes received and sent, end of a slave transfer |
 | [test_mailbox.c](../esw/test/test_mailbox.c) | Requests and answers between 2 clusters, by interrupt |
 
 ## Drivers
